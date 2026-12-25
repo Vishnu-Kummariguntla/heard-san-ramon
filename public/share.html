@@ -190,8 +190,8 @@
       </header>
 
       <section class="form card" id="formCard">
-        <h2>What’s on your mind, San Ramon?</h2>
-        <p class="lead" id="lead">Share a concern or idea about life in San Ramon in any language.</p>
+        <h2>Share your voice</h2>
+        <p class="lead" id="lead">Write in any language.</p>
         <form id="f" novalidate>
           <div class="q">
             <label for="text">In your own words</label>
@@ -243,11 +243,11 @@
       </section>
 
       <section class="form card done" id="doneCard" aria-live="polite">
-        <h2>You were heard.</h2>
+        <h2>Report received</h2>
         <ul class="steps" id="steps">
           <li class="ok" id="s1"><i></i><span>Received by Heard San Ramon</span></li>
           <li class="work" id="s2">
-            <i></i><span>Your community's agent is reading it (Claude via Runware)</span>
+            <i></i><span>Checking topic and summary</span>
           </li>
           <li id="s3"><i></i><span>Added to the dashboard</span></li>
         </ul>
@@ -258,7 +258,7 @@
         </div>
       </section>
       <footer>
-        Heard San Ramon is an independent prototype. For city services, use
+        For city services, use
         <a href="https://www.sanramon.ca.gov/cms/one.aspx?pageId=11592808">MySanRamon</a>.
       </footer>
     </div>
@@ -275,10 +275,10 @@
             ' AI processes your words through Runware. The topic, group and district are public even if you decline a quote.';
         } else {
           $('lead').textContent +=
-            ' This preview saves reports only in this browser. Nothing is sent to the city.';
-          $('send').textContent = 'Save preview report';
+            ' Reports stay in this browser.';
+          $('send').textContent = 'Save report';
           $('permission').textContent =
-            'Include my exact words in this browser’s preview. Otherwise, only the report details are saved.';
+            'Save my words with this report. Otherwise, only the details are saved.';
           $('topic').innerHTML = HS.CONCERNS.map(
             (c) => '<option value="' + c.k + '">' + esc(c.n) + '</option>',
           ).join('');
@@ -302,8 +302,23 @@
           });
         pick($('grp'), (v) => (group = v));
         pick($('kind'), (v) => (kind = v));
+        const filters = new URLSearchParams(location.search);
+        const groupKey = filters.get('group');
+        if (HS.GROUPS.some((g) => g.k === groupKey)) {
+          $('grp').querySelector('[data-v="' + groupKey + '"]').click();
+        }
+        if (Object.hasOwn(HS.DIST, filters.get('district'))) $('dist').value = filters.get('district');
+        if (!HS.hosted && HS.CONCERNS.some((c) => c.k === filters.get('topic'))) $('topic').value = filters.get('topic');
         $('text').addEventListener('input', () => ($('err').textContent = ''));
 
+        function dashboardLink(concern, district) {
+          const params = new URLSearchParams({ source: 'reports', topic: concern });
+          if (district) {
+            params.set('group', group);
+            params.set('district', district);
+          }
+          $('doneCard').querySelector('a').href = 'index.html?' + params;
+        }
         $('f').addEventListener('submit', async (e) => {
           e.preventDefault();
           const text = $('text').value.trim();
@@ -333,7 +348,7 @@
               $('steps').style.display = 'none';
               $('result').innerHTML =
                 '<div class="heard"><q dir="auto">' +
-                esc(quote || 'Your words were left out of the preview.') +
+                esc(quote || 'Counted without a quote.') +
                 '</q><small>' +
                 esc(HS.concern(concern).n) +
                 ' · ' +
@@ -341,7 +356,7 @@
                 ' · ' +
                 (district ? 'District ' + district : 'Citywide') +
                 '</small></div>';
-              $('doneCard').querySelector('a').href = 'index.html?source=reports&topic=' + concern;
+              dashboardLink(concern, district);
             } catch {
               $('err').textContent = 'Browser storage is unavailable. Your report was not saved.';
             }
@@ -380,7 +395,7 @@
                   'Processing failed. This report was not counted. Please try again later.';
                 return;
               }
-              $('doneCard').querySelector('a').href = 'index.html?source=reports&topic=' + v.concern;
+              dashboardLink(v.concern, v.district);
               const c = HS.concern(v.concern),
                 g = HS.group(v.group);
               $('s2').className = 'ok';

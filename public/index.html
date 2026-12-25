@@ -275,6 +275,7 @@
         font-size: 11.5px;
         color: var(--mute);
       }
+      #moreReports,
       .sim {
         border: 1px solid var(--accent);
         color: var(--accent);
@@ -494,6 +495,8 @@
         padding-right: 8px;
       }
       .cell {
+        border: 0;
+        cursor: pointer;
         min-height: 35px;
         height: 100%;
         border-radius: 5px;
@@ -508,10 +511,33 @@
       .cell.active {
         outline: 1px solid var(--ink);
       }
-      .cell.thin {
-        background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 6px) !important;
-        color: var(--mute) !important;
+      .cell.thin::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 6px);
       }
+      .cell[aria-expanded="true"], .cell:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 1px;
+        z-index: 1;
+      }
+      #reportsPanel[hidden] { display: none; }
+      #reportsPanel {
+        margin-bottom: 16px;
+        border-top: 3px solid var(--topic);
+        scroll-margin: 16px;
+      }
+      #reportsPanel .card-h { flex-wrap: wrap; align-items: center; }
+      #reportsPanel .actions { display: flex; align-items: center; gap: 14px; }
+      #reportList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 10px; }
+      .report { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+      .report small { color: var(--mute); display: block; margin-bottom: 6px; }
+      .report p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+      #moreReports { align-self: center; cursor: pointer; background: transparent; }
+      #reportStatus:empty { display: none; }
+      .voice { overflow-wrap: anywhere; }
       .legend {
         justify-content: space-between;
         gap: 6px;
@@ -755,7 +781,7 @@
           <article class="card">
             <div class="card-h">
               <div>
-                <h2>Who’s speaking up</h2>
+                <h2>Reports by community</h2>
                 <p id="mxSub"></p>
               </div>
               <span class="badge" id="mxBadge"></span>
@@ -768,12 +794,26 @@
             <p class="note" id="gap"></p>
           </article>
         </section>
+        <section class="card" id="reportsPanel" aria-labelledby="reportsTitle" hidden>
+          <div class="card-h">
+            <div>
+              <h2 id="reportsTitle"></h2>
+              <p id="reportsMeta"></p>
+            </div>
+            <div class="actions">
+              <a id="addReport" class="badge live" href="share.html">+ Add a report</a>
+              <button id="closeReports" class="clear">Close</button>
+            </div>
+          </div>
+          <div id="reportList"></div>
+          <p class="empty" id="reportStatus" role="status"></p>
+          <button id="moreReports" hidden>Show more</button>
+        </section>
         <section class="grid">
           <article class="card">
             <div class="card-h">
               <div>
-                <h2>Group agents</h2>
-                <p>Open a group to read its brief.</p>
+                <h2>Community briefs</h2>
               </div>
               <span class="badge" id="agentsBadge"></span>
             </div>
@@ -802,12 +842,7 @@
         </section>
       </main>
       <footer>
-        Heard San Ramon is an independent prototype.
-        <a
-          href="https://gis.sanramon.ca.gov/server/rest/services/Infrastructure/City_Council_Districts/MapServer/0"
-          >City GIS</a
-        >
-        provides the boundaries. Park names are landmarks within each district.
+        Independent civic project · <a href="https://gis.sanramon.ca.gov/server/rest/services/Infrastructure/City_Council_Districts/MapServer/0">District boundaries</a> ·
         <a href="https://www.sanramon.ca.gov/cms/one.aspx?pageId=11592808"
           >Request city services through MySanRamon ↗</a
         >
@@ -818,6 +853,7 @@
     <script src="assets/city.js"></script>
     <script src="assets/proposals.js"></script>
     <script src="assets/common.js"></script>
+    <script src="assets/samples.js"></script>
     <script src="assets/dashboard.js"></script>
   </body>
 </html>

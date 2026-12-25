@@ -6,11 +6,17 @@
     agents = {},
     matrix = { cells: {}, total: 0 },
     topic = 'housing',
+    selected = '',
     active = 0;
-  const requested = new URLSearchParams(location.search).get('topic');
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('topic');
   if (CONCERNS.some((c) => c.k === requested)) topic = requested;
-  const source = new URLSearchParams(location.search).get('source');
-  let sample = source ? source !== 'reports' : !HS.hosted;
+  const source = params.get('source');
+  if (districts.includes(+params.get('district')) && GROUPS.some((g) => g.k === params.get('group'))) {
+    selected = params.get('group');
+    active = +params.get('district');
+  }
+  let sample = source ? source !== 'reports' : !HS.hosted && !HS.localReports().length;
   function local() {
     reports = HS.localReports();
     matrix = { cells: {}, total: reports.length };
@@ -27,7 +33,7 @@
     }
   };
   function count(g, d, c) {
-    return sample ? (d ? HS.sampleCount(g, d, c) : 0) : matrix.cells[[g, d, c].join('|')] || 0;
+    return sample ? (d ? HS.sampleCells.get([g, d, c].join('|')).length : 0) : matrix.cells[[g, d, c].join('|')] || 0;
   }
   const sum = (list, fn) => list.reduce((n, x) => n + fn(x), 0);
   const total = (d, c) => sum(GROUPS, (g) => count(g.k, d, c));
@@ -57,16 +63,17 @@
   $('chips').onclick = (e) => {
     const b = e.target.closest('.chip');
     if (b) {
+      limit = 6;
       topic = b.dataset.k;
+      syncFilters();
       render();
     }
   };
   $('data').onclick = (e) => {
     if (!e.target.dataset.source) return;
+    limit = 6;
     sample = e.target.dataset.source === 'sample';
-    const url = new URL(location.href);
-    url.searchParams.set('source', e.target.dataset.source);
-    if (location.protocol !== 'file:') history.replaceState(null, '', url);
+    syncFilters();
     render();
   };
   $('map').innerHTML =
@@ -76,15 +83,106 @@
     SR_GEO.districts
       .map((d) => `<text class="dlab" x="${d.cx}" y="${d.cy}" text-anchor="middle">D${d.id}</text>`)
       .join('');
-  function selectDistrict(d) {
-    active = d === active ? 0 : d;
+  // Preserve the current tile on refresh and on returning from the simulator.
+  function syncFilters() {
+    if (location.protocol === 'file:') return;
+    const url = new URL(location.href);
+    url.searchParams.set('topic', topic);
+    url.searchParams.set('source', sample ? 'sample' : 'reports');
+    if (selected) {
+      url.searchParams.set('group', selected);
+      url.searchParams.set('district', active);
+    } else {
+      url.searchParams.delete('group');
+      url.searchParams.delete('district');
+    }
+    history.replaceState(null, '', url);
+  }
+  let stopListening;
+  let selectionVersion = 0;
+  let limit = 6;
+  const panel = $('reportsPanel');
+  function showReports(scroll = false) {
+    stopListening?.();
+    stopListening = null;
+    const version = ++selectionVersion;
+    panel.hidden = !selected;
+    if (!selected) return;
+    const group = selected, district = active, concern = topic;
+    const n = count(group, district, concern);
+    const key = [group, district, concern].join('|');
+    panel.style.setProperty('--topic', 'var(' + HS.concern(concern).v + ')');
+    $('reportsTitle').textContent = HS.group(group).n + ' · District ' + district;
+    $('reportsMeta').textContent = [HS.concern(concern).n, format(n) + (n === 1 ? ' report' : ' reports'),
+      sample ? 'Sample data' : HS.hosted ? 'Shared summaries' : 'My reports'].join(' · ');
+    $('addReport').href = 'share.html?' + new URLSearchParams({ group, district, topic });
+    $('reportList').replaceChildren();
+    $('moreReports').hidden = true;
+    $('reportStatus').textContent = 'Loading reports…';
+    function display(rows) {
+      if (version !== selectionVersion) return;
+      const more = rows.length > limit;
+      $('reportList').innerHTML = rows.slice(0, limit).map((r) => {
+        const kind = r.kind === 'idea' ? 'Idea' : 'Concern';
+        const when = r.sample ? '' : ' · ' + HS.ago(r.ts);
+        const translated = r.lang && !/^english$/i.test(r.lang) ? ' · From ' + esc(r.lang) : '';
+        return `<article class="report"><small>${kind}${when}${translated}</small><p dir="auto">${esc(r.quote)}</p></article>`;
+      }).join('');
+      $('moreReports').hidden = !more;
+      const hidden = Math.max(0, n - rows.length);
+      $('reportStatus').textContent = more ? 'Showing ' + limit + ' shared reports'
+        : hidden ? hidden + (hidden === 1 ? ' report counted without shared text.' : ' reports counted without shared text.')
+        : rows.length ? '' : 'No reports for this selection yet.';
+    }
+    if (sample) display(HS.sampleCells.get(key));
+    else if (!HS.hosted) {
+      display(reports.filter((r) => r.group === group && r.district === district && r.concern === concern && r.quote));
+    } else if (HS.db) {
+      // Query this tile independently of the recent citywide feed.
+      stopListening = HS.db.collection('voices')
+        .where('group', '==', group).where('district', '==', district)
+        .where('concern', '==', concern).where('public', '==', true)
+        .orderBy('ts', 'desc').limit(limit + 1)
+        .onSnapshot((snapshot) => {
+          display(snapshot.docs.map((doc) => doc.data()).filter((r) => r.public && r.quote));
+        }, () => {
+          if (version === selectionVersion) $('reportStatus').textContent = 'Couldn’t load reports. Try again in a moment.';
+        });
+    }
+    if (scroll) requestAnimationFrame(() => {
+      if (version !== selectionVersion) return;
+      const bounds = panel.getBoundingClientRect();
+      if (bounds.bottom > innerHeight || bounds.top < 0)
+        panel.scrollIntoView({ block: bounds.height > innerHeight * 0.6 ? 'start' : 'nearest',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+  }
+  $('moreReports').onclick = () => {
+    limit += 6;
+    showReports();
+  };
+  $('closeReports').onclick = () => {
+    const cell = $('mx').querySelector('[aria-expanded=true]');
+    selected = '';
+    syncFilters();
     highlight();
+    showReports();
+    cell?.focus();
+  };
+  function selectDistrict(d) {
+    if (!selected && d === active) active = 0;
+    else active = d;
+    limit = 6;
+    if (selected) syncFilters();
+    highlight();
+    showReports();
   }
   function highlight() {
     document.querySelectorAll('[data-d]').forEach((el) => {
-      const selected = active === +el.dataset.d;
-      el.classList.toggle('active', selected);
-      if (el.matches('button,path')) el.setAttribute('aria-pressed', selected);
+      const inDistrict = active === +el.dataset.d;
+      el.classList.toggle('active', inDistrict);
+      if (el.matches('.cell')) el.setAttribute('aria-expanded', inDistrict && el.dataset.group === selected);
+      else el.setAttribute('aria-pressed', inDistrict);
     });
     const n = active ? total(active, topic) : sum(districts, (d) => total(d, topic));
     $('mapSub').textContent =
@@ -98,7 +196,7 @@
     $('clear').hidden = sample || HS.hosted || !reports.length;
     $('real').textContent = HS.hosted ? 'Resident data' : 'My reports';
     $('mode').textContent = sample
-      ? 'Explore sample reports from San Ramon’s four council districts.'
+      ? 'Sample reports across four districts.'
       : HS.hosted
         ? 'Reports submitted to Heard San Ramon.'
         : 'Reports saved in this browser only.';
@@ -141,7 +239,7 @@
           `<button data-d="${d}"><span>D${d}</span><strong>${total(d, topic)}</strong><small>${DIST[d]}</small></button>`,
       )
       .join('');
-    $('mxSub').textContent = name + ' reports by community';
+    $('mxSub').textContent = name + ' · Select a tile to read reports.';
     const peak = Math.max(1, ...GROUPS.flatMap((g) => districts.map((d) => count(g.k, d, topic))));
     $('mx').innerHTML =
       '<div></div>' +
@@ -153,7 +251,8 @@
             .map((d) => {
               const r = count(g.k, d, topic),
                 t = r / peak;
-              return `<div class="cell${r < 4 ? ' thin' : ''}" data-tip="${esc(g.n)} · D${d} · ${r} ${esc(name)} reports" data-d="${d}" style="background:${color(t)};color:${t > 0.66 && !['housing', 'mental', 'safety'].includes(topic) ? '#061322' : 'var(--ink)'}">${r}</div>`;
+              const label = `${esc(g.n)} · District ${d} · ${esc(name)} · ${r} ${r === 1 ? 'report' : 'reports'}`;
+              return `<button type="button" aria-controls="reportsPanel" aria-label="${label}" data-group="${g.k}" class="cell${r < 4 ? ' thin' : ''}" data-tip="${label}" data-d="${d}" style="background:${color(t)};color:${t > 0.66 && !['housing', 'mental', 'safety'].includes(topic) ? '#061322' : 'var(--ink)'}">${r}</button>`;
             })
             .join(''),
       ).join('');
@@ -163,8 +262,9 @@
       .join(', ');
     $('gap').textContent = values.every((r) => r === low)
       ? 'All four districts have the same number of reports for this topic.'
-      : `Listening gap · ${quiet} ${quiet.includes(',') ? 'have' : 'has'} the fewest reports on this topic. Low participation can hide unmet needs.`;
+      : `${quiet} ${quiet.includes(',') ? 'have' : 'has'} the fewest reports on this topic.`;
     highlight();
+    showReports();
     groups();
     voices();
   }
@@ -201,8 +301,8 @@
   }
   function voices() {
     $('voicesSub').textContent = sample
-      ? 'Illustrative examples across topics.'
-      : 'Recent reports with permission to quote.';
+      ? 'Sample reports'
+      : 'Recent shared reports';
     $('voices').innerHTML =
       (sample ? HS.examples : reports)
         .filter((r) => r.quote)
@@ -225,7 +325,15 @@
   document.addEventListener('click', (e) => {
     tip.style.opacity = 0;
     const d = e.target.closest('[data-d]');
-    if (d) selectDistrict(+d.dataset.d);
+    if (d?.matches('.cell')) {
+      const close = active === +d.dataset.d && selected === d.dataset.group;
+      active = +d.dataset.d;
+      selected = close ? '' : d.dataset.group;
+      syncFilters();
+      limit = 6;
+      highlight();
+      showReports(true);
+    } else if (d) selectDistrict(+d.dataset.d);
   });
   $('map').onkeydown = (e) => {
     if (['Enter', ' '].includes(e.key) && e.target.dataset.d) {
@@ -249,6 +357,7 @@
     }
   }
   render();
+  if (selected) requestAnimationFrame(() => panel.scrollIntoView({ block: 'center' }));
   window.addEventListener('storage', (e) => {
     if (!HS.hosted && e.key === HS.localKey) {
       local();
@@ -269,6 +378,7 @@
       }
       return;
     }
+    if (!sample && selected) showReports();
     const fail = () => ($('clock').textContent = 'Connection unavailable');
     HS.db.doc('city/summary').onSnapshot((s) => {
       if (s.exists) city(s.data());

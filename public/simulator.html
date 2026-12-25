@@ -24,17 +24,6 @@
         color: var(--mute);
         max-width: 70ch;
       }
-      .warn {
-        font:
-          500 12px 'JetBrains Mono',
-          monospace;
-        color: var(--accent);
-        border: 1px solid color-mix(in oklab, var(--accent) 50%, transparent);
-        border-radius: 999px;
-        padding: 5px 12px;
-        white-space: nowrap;
-      }
-
       .controls {
         display: grid;
         grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.6fr) auto;
@@ -78,15 +67,7 @@
         min-width: 62px;
         text-align: right;
       }
-      .ticks {
-        display: flex;
-        justify-content: space-between;
-        font:
-          11px 'JetBrains Mono',
-          monospace;
-        color: var(--faint);
-        padding: 0 74px 0 2px;
-      }
+
       .run {
         display: flex;
         gap: 8px;
@@ -140,139 +121,10 @@
           monospace;
         color: var(--mute);
       }
-      .world canvas {
-        width: 100%;
-        height: auto;
-        display: block;
-        cursor: crosshair;
-      }
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        border-top: 1px solid var(--line);
-        padding-top: 10px;
-      }
-      .stat .v {
-        font:
-          700 24px 'Space Grotesk',
-          sans-serif;
-        line-height: 1.1;
-      }
-      .stat .l {
-        font-size: 12px;
-        color: var(--mute);
-      }
-      .stat .v small {
-        font:
-          500 12px 'JetBrains Mono',
-          monospace;
-        color: var(--mute);
-        margin-left: 4px;
-      }
-
-      .legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        align-items: center;
-        font-size: 12px;
-        color: var(--mute);
-        margin: -4px 0 14px;
-      }
-      .legend .sw {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .legend i {
-        display: inline-block;
-        background: var(--mid);
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-      .legend i.sq {
-        border-radius: 2px;
-      }
-      .legend i.ring {
-        background: transparent !important;
-        border: 2px solid var(--neg);
-      }
-      .scale {
-        display: inline-flex;
-        gap: 2px;
-      }
-      .scale b {
-        width: 22px;
-        height: 10px;
-        display: inline-block;
-      }
-      .scale b:first-child {
-        border-radius: 3px 0 0 3px;
-      }
-      .scale b:last-child {
-        border-radius: 0 3px 3px 0;
-      }
-
       .lower {
         display: grid;
         grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
         gap: 16px;
-      }
-      .gl {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .gr {
-        display: grid;
-        grid-template-columns: 170px minmax(0, 1fr) 168px;
-        gap: 10px;
-        align-items: center;
-        font-size: 12.5px;
-      }
-      .gr .track {
-        position: relative;
-        height: 16px;
-      }
-      .gr .track::before {
-        content: '';
-        position: absolute;
-        left: 50%;
-        top: -3px;
-        bottom: -3px;
-        width: 1px;
-        background: var(--line-2);
-      }
-      .gr .fill {
-        position: absolute;
-        top: 2px;
-        height: 12px;
-        border-radius: 3px;
-        transition: all 0.5s;
-      }
-      .gr .val {
-        font:
-          500 12px 'JetBrains Mono',
-          monospace;
-        color: var(--mute);
-        text-align: right;
-      }
-      .gr .val b {
-        color: var(--ink);
-        font-weight: 500;
-      }
-      .axis {
-        display: grid;
-        grid-template-columns: 170px minmax(0, 1fr) 168px;
-        gap: 10px;
-        font-size: 11px;
-        color: var(--faint);
-      }
-      .axis span {
-        display: flex;
-        justify-content: space-between;
       }
       .voices {
         display: flex;
@@ -286,12 +138,7 @@
         padding: 10px 12px;
         background: var(--surface-2);
       }
-      .voice q {
-        display: block;
-        font-size: 14px;
-        line-height: 1.45;
-        quotes: none;
-      }
+
       .voice small {
         display: block;
         color: var(--mute);
@@ -317,24 +164,6 @@
         color: var(--mute);
         font-size: 13px;
       }
-      .tip {
-        position: fixed;
-        z-index: 10;
-        pointer-events: none;
-        background: var(--surface-2);
-        border: 1px solid var(--line-2);
-        border-radius: 8px;
-        padding: 8px 10px;
-        font-size: 12px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-        opacity: 0;
-        transition: opacity 0.12s;
-        max-width: 280px;
-      }
-      .tip b {
-        display: block;
-        margin-bottom: 2px;
-      }
       footer {
         color: var(--faint);
         font-size: 12px;
@@ -352,38 +181,11 @@
         }
       }
       @media (max-width: 620px) {
-        .axis,
-        .gr {
-          grid-template-columns: 1fr 0.85fr 1fr;
-          gap: 6px;
-          font-size: 11px;
-        }
-        .stat .v small {
-          display: block;
-          margin: 5px 0;
-        }
-        .stat .v {
-          font-size: 20px;
-        }
-        .card-h .q,
-        .gr .val {
-          font-size: 11px;
-        }
-        .warn {
-          font-size: 10px;
-          white-space: normal;
-        }
         .run button {
           padding-inline: 14px;
         }
         .controls {
           padding: 12px;
-        }
-        .stats {
-          gap: 4px;
-        }
-        .legend {
-          gap: 8px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -393,6 +195,7 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="assets/impact.css" />
   </head>
   <body>
     <div class="fog" aria-hidden="true"><i></i><i></i></div>
@@ -427,111 +230,148 @@
       </header>
 
       <section class="intro">
-        <div>
-          <h2>Two futures for the same people</h2>
-          <p>
-            Compare a yes vote and a no vote on a San Ramon City Council proposal. Each dot represents the same
-            fictional resident in both futures.
-          </p>
-        </div>
-        <span class="warn">ILLUSTRATIVE SCENARIO</span>
+        <h2>Policy simulator</h2>
       </section>
-
       <section class="controls" aria-label="Simulation settings">
-        <label class="f"
-          >City Council proposal · 2026
-          <select id="prop"></select>
+        <label class="f">Council proposal<select id="prop"></select></label>
+        <label class="f">
+          <span><span id="labelA"></span><output id="valueA" for="inputA"></output></span>
+          <input type="range" id="inputA" aria-labelledby="labelA" />
         </label>
-        <div class="f">
-          <label class="f" for="n">Simulated residents</label>
-          <div class="slider">
-            <input id="n" type="range" min="100" max="1000" step="50" value="100" aria-describedby="nv" /><span
-              class="num"
-              id="nv"
-              >100</span
-            >
-          </div>
-          <div class="ticks"><span>100</span><span>550</span><span>1,000</span></div>
-        </div>
+        <label class="f">
+          <span><span id="labelB"></span><output id="valueB" for="inputB"></output></span>
+          <input type="range" id="inputB" aria-labelledby="labelB" />
+        </label>
         <div class="run">
           <button class="btn" id="go">▶ Run 5 years</button><button class="btn ghost" id="reset">Reset</button>
         </div>
       </section>
 
-      <p id="context" style="color: var(--mute); margin: 0 0 20px"></p>
-      <div class="legend" aria-label="Legend">
-        <span class="sw">Wellbeing since today</span>
-        <span class="scale" id="scale"></span>
-        <span class="sw">worse ← → better</span>
-        <span class="sw"><i></i> housed resident</span>
-        <span class="sw"><i class="sq" style="background: var(--mid)"></i> unhoused</span>
-        <span class="sw"><i class="ring"></i> pushed out of San Ramon</span>
-        <span class="sw">Hover a dot to follow one person through both futures.</span>
-      </div>
-
-      <section class="worlds">
-        <article class="card world">
-          <div class="card-h">
-            <h3>If the council says <span style="color: var(--pos)">yes</span></h3>
-            <span class="q num" id="qa">Today</span>
+      <section id="impact" class="card" aria-labelledby="program">
+        <div class="card-h">
+          <div>
+            <h3 id="program"></h3>
+            <p id="context"></p>
           </div>
-          <canvas
-            id="ca"
-            width="600"
-            height="560"
-            aria-label="Simulated residents if the proposal passes"
-          ></canvas>
-          <div class="stats" id="sa"></div>
-        </article>
-        <article class="card world">
-          <div class="card-h">
-            <h3>If the council says <span style="color: var(--neg)">no</span></h3>
-            <span class="q num" id="qb">Today</span>
+          <span class="badge" id="impactTime"></span>
+        </div>
+        <div class="impact-body">
+          <div class="map-stage">
+            <div id="scene" role="img"></div>
+            <div id="mapKey"></div>
           </div>
-          <canvas id="cb" width="600" height="560" aria-label="Simulated residents if the proposal fails"></canvas>
-          <div class="stats" id="sb"></div>
-        </article>
+          <div class="program-data">
+            <div id="metrics"></div>
+            <h4 id="mapTitle"></h4>
+            <div id="routes"></div>
+            <p id="routeInfo"></p>
+          </div>
+        </div>
+        <div class="timeline">
+          <span>Start</span>
+          <input id="timeline" aria-label="Estimated impact by quarter" type="range" min="0" max="20" value="20" />
+          <span>Year 5</span>
+        </div>
+        <details><summary>How we calculate these estimates</summary><p id="method"></p></details>
       </section>
 
-      <section class="lower">
-        <article class="card">
-          <div class="card-h">
-            <h3>Who gains, who loses</h3>
-            <span class="q">yes minus no, after 5 years</span>
+      <details class="comparison" open>
+        <summary>Community impact</summary>
+        <div class="compare-head">
+          <p>Estimates update with the proposal and timeline. Group and district differences arise by chance.</p>
+          <label for="n">People on map</label>
+          <div class="slider">
+            <input id="n" type="range" min="100" max="1000" step="50" value="100" aria-describedby="nv" />
+            <span class="num" id="nv">100</span>
           </div>
-          <div class="axis">
-            <span></span><span><em>worse with yes</em><em>better with yes</em></span
-            ><span></span>
+          <button class="btn ghost" id="resample">New sample</button>
+        </div>
+        <div class="tradeoffs">
+          <section class="card gain">
+            <h3 id="gainTitle"></h3>
+            <p>Chance of benefit <strong id="gainRateValue"></strong></p>
+            <p>Benefit size <strong id="gainSizeValue"></strong></p>
+          </section>
+          <section class="card loss">
+            <h3 id="lossTitle"></h3>
+            <p>Chance of cost <strong id="lossRateValue"></strong></p>
+            <p>Cost size <strong id="lossSizeValue"></strong></p>
+          </section>
+        </div>
+        <p class="basis" id="basis"></p>
+        <section class="card difference" aria-label="Yes minus no by district">
+          <div class="impact-body">
+            <div id="diffMap" role="img" aria-label="Change in wellbeing by district"></div>
+            <div class="diff-data">
+              <div class="card-h"><h3>Yes compared with no</h3><span id="diffTime" class="q"></span></div>
+              <div id="changeCount" role="group" aria-label="Filter the map and individual outcomes">
+                <button data-outcome="gain" class="gain"><strong>0</strong>Better off</button>
+                <button data-outcome="same" class="same"><strong>0</strong>No net change</button>
+                <button data-outcome="loss" class="loss"><strong>0</strong>Worse off</button>
+              </div>
+              <div class="filter-hint"><span id="mapHint"></span><button id="showAll">Show all</button></div>
+              <table aria-label="Numbers of people and average change in points">
+                <thead><tr><th>District</th><th>Better</th><th>Same</th><th>Worse</th><th>Avg. pts</th></tr></thead>
+                <tbody id="diffTable"></tbody>
+              </table>
+              <p class="averages">Model average <strong id="expected"></strong> · Sample <strong id="avgDiff"></strong></p>
+              <p id="overlap"></p>
+              <div class="timeline">
+                <span>Start</span>
+                <input id="compareTime" aria-label="Compare votes by quarter" type="range" min="0" max="20" value="20" />
+                <span>Year 5</span>
+              </div>
+            </div>
           </div>
-          <div class="gl" id="gl"><p class="empty">Run the simulation to see each group's difference.</p></div>
-          <details>
-            <summary>What this model assumes</summary>
-            <ul id="assume"></ul>
-          </details>
-        </article>
-        <article class="card">
-          <div class="card-h">
-            <h3>Voices from the simulation</h3>
-            <span class="q">fictional residents</span>
-          </div>
-          <div class="voices" id="voices">
-            <p class="empty">Run a scenario to compare outcomes for individual simulated residents.</p>
-          </div>
-        </article>
-      </section>
+        </section>
+        <details class="paired">
+          <summary>Compare both votes side by side</summary>
+          <section class="worlds">
+            <article class="card world">
+              <div class="card-h"><h3>Better off with yes</h3><span class="q" id="qa"></span></div>
+              <div class="vote-map" id="ca"></div>
+            </article>
+            <article class="card world">
+              <div class="card-h"><h3>Better off with no</h3><span class="q" id="qb"></span></div>
+              <div class="vote-map" id="cb"></div>
+            </article>
+          </section>
+        </details>
+        <section class="lower">
+          <article class="card">
+            <div class="card-h"><h3>Outcomes by group</h3><span class="q">Yes minus no</span></div>
+            <div class="gl" id="gl"></div>
+            <details>
+              <summary>How the model works</summary>
+              <ul id="assume"></ul>
+            </details>
+          </article>
+          <article class="card">
+            <div class="card-h"><h3>Individual outcomes</h3><span id="caseRange" class="q"></span></div>
+            <div class="voices" id="voices"></div>
+            <div class="case-nav">
+              <button id="prevCase" class="btn ghost">Previous</button>
+              <button id="nextCase" class="btn ghost">Next</button>
+            </div>
+          </article>
+        </section>
+      </details>
       <footer>
         Boundaries from
         <a
           href="https://gis.sanramon.ca.gov/server/rest/services/Infrastructure/City_Council_Districts/MapServer/0"
           >City GIS</a
-        >. Proposals from <a href="https://sanramonca.portal.civicclerk.com/">San Ramon council agendas</a>. The
-        resident mix and effects are illustrative. Results do not predict actual outcomes.
+        >. Proposals from <a href="https://sanramonca.portal.civicclerk.com/">San Ramon council agendas</a>.
       </footer>
     </div>
-    <div class="tip" id="tip" role="tooltip"></div>
+
 
     <script src="assets/geo.js"></script>
     <script src="assets/proposals.js"></script>
+    <script src="assets/impacts.js"></script>
+    <script src="assets/community.js"></script>
+    <script src="assets/map-data.js"></script>
+    <script src="assets/scenes.js"></script>
     <script src="assets/common.js"></script>
     <script>
       (() => {
@@ -541,25 +381,8 @@
             /[&<>"']/g,
             (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
           );
-        const W = 600,
-          H = 560,
-          Q = 20; // 20 quarters = 5 years
+        const Q = 20; // 20 quarters = 5 years
 
-        const DN = Object.fromEntries(Object.keys(HS.DIST).map((d) => [d, 'District ' + d]));
-        const GROUPS = HS.GROUPS.map((g, i) => ({
-          ...g,
-          share: [0.16, 0.19, 0.24, 0.12, 0.12, 0.06, 0.08, 0.03][i],
-        }));
-        const RENT_P = {
-          seniors: 0.35,
-          renters: 1,
-          families: 0.45,
-          immig: 0.65,
-          workers: 0.8,
-          smallbiz: 0.5,
-          youth: 0.9,
-          unhoused: 0,
-        };
         const PROPS = window.PROPOSALS;
 
         /* seeded randomness: the same person gets the same luck in both futures */
@@ -591,12 +414,6 @@
           return { id: d.id, path: new Path2D(d.d), box: [x0, y0, x1, y1], cx: d.cx, cy: d.cy };
         });
         const probe = document.createElement('canvas').getContext('2d');
-        let CX = 0,
-          CY = 0;
-        dists.forEach((d) => {
-          CX += d.cx / dists.length;
-          CY += d.cy / dists.length;
-        });
         function spot(d, i) {
           for (let k = 0; k < 400; k++) {
             const x = d.box[0] + hash(i, k, 1) * (d.box[2] - d.box[0]),
@@ -605,422 +422,172 @@
           }
           return [d.cx, d.cy];
         }
-        function edgeOf(x, y) {
-          // push a point outward from the city's middle to the frame edge
-          const dx = x - CX,
-            dy = y - CY,
-            len = Math.hypot(dx, dy) || 1,
-            ux = dx / len,
-            uy = dy / len;
-          const tx = ux > 0 ? (W - 10 - x) / ux : (10 - x) / ux,
-            ty = uy > 0 ? (H - 10 - y) / uy : (10 - y) / uy;
-          const t = Math.min(Math.abs(tx), Math.abs(ty));
-          return [x + ux * t, y + uy * t];
-        }
+        const groups = HS.GROUPS;
+        const kinds = ['gain', 'same', 'loss'];
+        const labels = { gain:'Better off', same:'No net change', loss:'Worse off' };
+        const colors = { gain:'#70ebd9', same:'#acbace', loss:'#ff908b' };
+        const signed = n => (n >= .005 ? '+' : '') + (Math.abs(n) < .005 ? 0 : n).toFixed(2);
+        const scenario = () => IMPACTS[PROPS[prop].file];
+        const profile = () => Community.profiles[scenario().scene];
+        let sample = 0, residents = [], results = [], cases = [], page = 0, filter = '';
+        let prop = 0, t = Q, playing = false, pendingFrame = 0, last = 0, rendered = -1;
 
-        /* ---- residents ---- */
-        function makeResidents(N) {
-          const out = [];
-          for (let i = 0; i < N; i++) {
+        function makeResidents() {
+          const n = +$('n').value;
+          $('nv').textContent = n.toLocaleString('en-US');
+          residents = Array.from({length:n}, (_,i) => {
             const d = dists[i % dists.length];
-            const w = GROUPS.map((g) => g.share);
-            const tot = w.reduce((a, b) => a + b, 0);
-            let u = hash(i, 7) * tot,
-              gi = 0;
-            while (u > w[gi]) {
-              u -= w[gi];
-              gi++;
-            }
-            const g = GROUPS[Math.min(gi, 7)].k;
-            const renter = hash(i, 11) < RENT_P[g];
-            const age =
-              g === 'seniors'
-                ? 66 + Math.floor(hash(i, 3) * 22)
-                : g === 'youth'
-                  ? 17 + Math.floor(hash(i, 3) * 8)
-                  : 26 + Math.floor(hash(i, 3) * 36);
-            const [x, y] = spot(d, i);
-            out.push({
-              i,
-              d: d.id,
-              g,
-              renter,
-              unhoused: g === 'unhoused',
-              age,
-              x,
-              y,
-              b: g === 'unhoused' ? 0 : renter ? 0.3 + hash(i, 5) * 0.34 : 0.15 + hash(i, 5) * 0.2,
-              h:
-                g === 'unhoused'
-                  ? 0.18 + hash(i, 6) * 0.17
-                  : g === 'immig'
-                    ? 0.32 + hash(i, 6) * 0.4
-                    : 0.42 + hash(i, 6) * 0.48,
-              j: 0.3 + hash(i, 8) * 0.6,
-            });
-          }
-          return out;
-        }
-        const wellbeing = (s) =>
-          s.out ? -1 : (s.unhoused ? -0.25 : 0) + 0.4 * (1 - Math.min(1, s.b / 0.7)) + 0.3 * s.h + 0.3 * s.j;
-
-        /* ---- simulate one future ---- */
-        function simulate(res, P, yes) {
-          const hist = res.map(() => new Array(Q + 1));
-          const state = res.map((r) => ({
-            b: r.b,
-            h: r.h,
-            j: r.j,
-            unhoused: r.unhoused,
-            out: false,
-            outQ: -1,
-            housedQ: -1,
-          }));
-          state.forEach((s, k) => {
-            s.w0 = wellbeing(s);
-            hist[k][0] = { dw: 0, out: false, unhoused: s.unhoused };
-          });
-          for (let q = 1; q <= Q; q++) {
-            const fx = yes && q >= (P.fx.start || 1) && q <= (P.fx.until || Q) ? P.fx : {};
-            res.forEach((r, k) => {
-              const s = state[k];
-              if (s.out) {
-                hist[k][q] = hist[k][q - 1];
-                return;
-              }
-              const rentG = fx.supply && q > fx.supply.after ? fx.supply.rent : 0.005;
-              if (r.renter && !s.unhoused) {
-                s.b *= 1 + rentG;
-                if (fx.relief && s.b > 0.55) s.b *= 1 - fx.relief / 4;
-              }
-              s.j = Math.max(
-                0,
-                Math.min(1, s.j + (hash(r.i, q, 21) - 0.5) * 0.07 + ((fx.jobs && fx.jobs[r.g]) || 0)),
-              );
-              s.h = Math.max(
-                0,
-                Math.min(
-                  1,
-                  s.h -
-                    (r.g === 'seniors' ? 0.002 : 0.0005) +
-                    ((fx.health && fx.health.groups && fx.health.groups[r.g]) || 0) +
-                    ((fx.health && fx.health.districts && fx.health.districts[r.d]) || 0),
-                ),
-              );
-              if (fx.calm)
-                s.j = Math.min(
-                  1,
-                  s.j +
-                    ((fx.calm.districts && fx.calm.districts[r.d]) || 0) +
-                    ((fx.calm.groups && fx.calm.groups[r.g]) || 0),
-                );
-              if (r.renter && !s.unhoused) {
-                const haz = Math.max(0, s.b - 0.45) * 0.07 * ((fx.evict && fx.evict[r.g]) || 1);
-                if (hash(r.i, q, 33) < haz) {
-                  s.out = true;
-                  s.outQ = q;
-                }
-              }
-              if (s.unhoused) {
-                const p = 0.02 + (fx.housed || 0);
-                if (hash(r.i, q, 44) < p) {
-                  s.unhoused = false;
-                  s.housedQ = q;
-                  s.b = 0.35;
-                }
-              }
-              hist[k][q] = { dw: s.out ? -1 : wellbeing(s) - s.w0, out: s.out, unhoused: s.unhoused };
-            });
-          }
-          return { hist, state };
-        }
-
-        /* ---- colors ---- */
-        let C = {};
-        function readColors() {
-          const cs = getComputedStyle(document.documentElement),
-            v = (n) => cs.getPropertyValue(n).trim();
-          const mixHex = (a, b, t) => {
-            const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-            const A = p(a),
-              B = p(b);
-            return (
-              '#' +
-              A.map((x, i) =>
-                Math.round(x + (B[i] - x) * t)
-                  .toString(16)
-                  .padStart(2, '0'),
-              ).join('')
-            );
-          };
-          C = {
-            pos: v('--pos'),
-            neg: v('--neg'),
-            mid: v('--mid'),
-            land: v('--land'),
-            line: v('--land-line'),
-            ink: v('--ink'),
-            surface: v('--surface'),
-          };
-          C.bins = [C.neg, mixHex(C.neg, C.mid, 0.5), C.mid, mixHex(C.pos, C.mid, 0.5), C.pos];
-          $('scale').innerHTML = C.bins.map((c) => `<b style="background:${c}"></b>`).join('');
-        }
-        const bin = (dw) => (dw <= -0.08 ? 0 : dw < -0.03 ? 1 : dw <= 0.03 ? 2 : dw < 0.08 ? 3 : 4);
-
-        /* ---- drawing ---- */
-        const cvs = { a: $('ca'), b: $('cb') },
-          dpr = Math.min(2, devicePixelRatio || 1);
-        Object.values(cvs).forEach((c) => {
-          c.width = W * dpr;
-          c.height = H * dpr;
-        });
-        const locations = { a: [], b: [] };
-        let pendingFrame = 0;
-        let residents = [],
-          runs = null,
-          prop = 0,
-          t = 0,
-          playing = false,
-          hover = -1,
-          last = 0;
-
-        function draw(key) {
-          const c = cvs[key],
-            x = c.getContext('2d');
-          x.setTransform(dpr, 0, 0, dpr, 0, 0);
-          x.clearRect(0, 0, W, H);
-          dists.forEach((d) => {
-            x.fillStyle = C.land;
-            x.fill(d.path);
-            x.strokeStyle = C.line;
-            x.lineWidth = 1.2;
-            x.stroke(d.path);
-          });
-          const N = residents.length,
-            r0 = N <= 150 ? 3.6 : N <= 400 ? 2.6 : N <= 700 ? 2.1 : 1.7;
-          const q = Math.floor(t),
-            f = t - q;
-          residents.forEach((r, k) => {
-            let px = r.x,
-              py = r.y,
-              color = C.mid,
-              out = false,
-              unhoused = r.unhoused;
-            if (runs) {
-              const h = runs[key].hist[k],
-                cur = h[Math.min(q, Q)],
-                nxt = h[Math.min(q + 1, Q)];
-              out = cur.out || (nxt.out && f > 0.5);
-              unhoused = cur.unhoused;
-              color = C.bins[bin(cur.out ? -1 : cur.dw)];
-              const oq = runs[key].state[k].outQ;
-              if (oq > 0 && t >= oq - 1) {
-                const e = edgeOf(r.x, r.y),
-                  p = Math.min(1, (t - (oq - 1)) / 1.2),
-                  ez = p * p * (3 - 2 * p);
-                px = r.x + (e[0] - r.x) * ez;
-                py = r.y + (e[1] - r.y) * ez;
-              }
-            }
-            locations[key][k] = [px, py];
-            if (out) {
-              x.strokeStyle = C.neg;
-              x.lineWidth = 1.6;
-              x.beginPath();
-              x.arc(px, py, r0 + 0.6, 0, 7);
-              x.stroke();
-            } else if (unhoused) {
-              x.fillStyle = color;
-              x.fillRect(px - r0, py - r0, r0 * 2, r0 * 2);
-            } else {
-              x.fillStyle = color;
-              x.beginPath();
-              x.arc(px, py, r0, 0, 7);
-              x.fill();
-            }
-            if (k === hover) {
-              x.strokeStyle = C.ink;
-              x.lineWidth = 2;
-              x.beginPath();
-              x.arc(px, py, r0 + 5, 0, 7);
-              x.stroke();
-            }
+            const [x,y] = spot(d, i + sample * 1000);
+            // Give each group equal representation, rotating groups within districts.
+            const group = groups[(Math.floor(i / 4) + 3*(i%4)) % groups.length];
+            return {id:i+1, d:d.id, x, y, group, ...Community.exposure(hash,i,sample,+PROPS[prop].file)};
           });
         }
-        function qLabel(tt) {
-          const q = Math.floor(tt);
-          if (q === 0) return 'Today';
-          const y = 2027 + Math.floor((q - 1) / 4);
-          return `Q${((q - 1) % 4) + 1} ${y} · year ${Math.ceil(q / 4)}`;
+
+        function displayEffects(effects) {
+          const percent = n => (100*n).toLocaleString('en-US',{ maximumFractionDigits: 1 }) + '%';
+          $('gainRateValue').textContent = percent(effects.benefitChance);
+          $('lossRateValue').textContent = percent(effects.burdenChance);
+          $('gainSizeValue').textContent = effects.benefit.toFixed(2) + ' pts';
+          $('lossSizeValue').textContent = effects.burden.toFixed(2) + ' pts';
         }
-        function stats(key) {
-          if (!runs)
-            return Array(4)
-              .fill('<div class="stat"><div class="v">–</div><div class="l">&nbsp;</div></div>')
-              .join('');
-          const q = Math.min(Q, Math.floor(t));
-          let better = 0,
-            worse = 0,
-            out = 0,
-            housed = 0;
-          runs[key].hist.forEach((h, k) => {
-            const s = h[q];
-            if (s.out) out++;
-            else if (s.dw > 0.03) better++;
-            else if (s.dw < -0.03) worse++;
-            if (residents[k].unhoused && !s.unhoused) housed++;
+
+        function drawMap(target, rows, totals, kind) {
+          const shading = totals.map(row => {
+            if (kind) return '#213a51';
+            if (Math.abs(row.diff)<.005) return '#263951';
+            const strength = Math.min(1, Math.abs(row.diff)/3);
+            return `hsl(${row.diff > 0 ? 177 : 352} 55% ${21 + 19*strength}%)`;
           });
-          const N = residents.length,
-            pct = (n) => Math.round((n / N) * 100) + '%';
-          return [
-            ['Better off', better, pct(better)],
-            ['Worse off', worse, pct(worse)],
-            ['Pushed out of San Ramon', out, pct(out)],
-            ['Found housing', housed, 'of ' + residents.filter((r) => r.unhoused).length],
-          ]
-            .map(
-              ([l, v, s]) =>
-                `<div class="stat"><div class="v num">${v}<small>${s}</small></div><div class="l">${l}</div></div>`,
-            )
-            .join('');
+          const points = rows.filter(r => !kind || r.kind === kind);
+          const marks = points.map(r => {
+            const radius = (residents.length > 450 ? 1.7 : 3) + Math.min(2,Math.abs(r.diff)/3);
+            const title = `<title>#${r.id} · ${esc(r.group.n)} · D${r.d} · ${labels[r.kind]} · ${signed(r.diff)} pts</title>`;
+            const attr = `class="point ${r.kind}" data-id="${r.id}" fill="${colors[r.kind]}" stroke="#0a2035" stroke-width="1"`;
+            return r.kind === 'loss'
+              ? `<path ${attr} d="M${r.x} ${r.y-radius*1.3}l${radius*1.3} ${radius*1.3} -${radius*1.3} ${radius*1.3} -${radius*1.3} -${radius*1.3}Z">${title}</path>`
+              : `<circle ${attr} cx="${r.x}" cy="${r.y}" r="${radius}">${title}</circle>`;
+          });
+          // Keep labels outside the districts so individual outcomes stay visible.
+          const anchors = [[63,335],[151,439],[533,422],[542,98]];
+          const badges = totals.map((row,i) => {
+            const [x,y] = anchors[i], district = dists[i];
+            const text = kind ? row[kind] : signed(row.diff);
+            return `<path d="M${district.cx} ${district.cy}L${x} ${y}" stroke="#bbcee0" stroke-width="1" stroke-dasharray="3 3"/>` +
+              programMap.bolt(x,y,'D'+district.id,text);
+          }).join('');
+          $(target).innerHTML = programMap.frame(programMap.baseMap(shading) + badges + marks.join(''));
+          $(target).setAttribute('aria-label', kind ? labels[kind] + ' with yes, by district. ' + points.length + ' people.'
+            : 'Mean change in points by district. Each marker represents one person.');
+        }
+
+        function renderCases() {
+          const first = page*3;
+          $('caseRange').textContent = cases.length ? (first+1) + '–' + Math.min(first+3,cases.length) + ' of ' + cases.length : '';
+          $('prevCase').disabled = page === 0;
+          $('nextCase').disabled = first+3 >= cases.length;
+          $('voices').innerHTML = cases.slice(first,first+3).map(r => {
+            const reasons = [];
+            if (r.gain) reasons.push(esc(profile().gain) + ' ' + signed(r.gain));
+            if (r.loss) reasons.push(esc(profile().loss) + ' ' + signed(-r.loss));
+            return `<article class="voice ${r.kind}" data-id="${r.id}">
+              <div><b>${labels[r.kind]}</b><strong>${signed(r.diff)} pts</strong></div>
+              <small>#${r.id} · ${esc(r.group.n)} · District ${r.d}</small>
+              <p>${reasons.join('<br>') || 'No impact so far.'}</p>
+            </article>`;
+          }).join('') || '<p class="empty">No one in this category for the current settings.</p>';
+        }
+
+        function renderSelection() {
+          const totals = dists.map(d=>Community.summarize(results.filter(r=>r.d===d.id)));
+          const all = Community.summarize(results);
+          drawMap('diffMap',results,totals,filter);
+          $('changeCount').querySelectorAll('button').forEach(el=>{
+            const type = el.dataset.outcome;
+            el.querySelector('strong').textContent = all[type];
+            el.setAttribute('aria-pressed',filter === type);
+          });
+          $('mapHint').textContent = filter ? labels[filter] + ' · people per district' : 'Select a count to filter the map and examples.';
+          $('showAll').hidden = !filter;
+          // Start with a median example from each nonempty category. Keep every case accessible.
+          const pool = results.filter(r => !filter || r.kind === filter);
+          const featured = ['loss','gain','same'].map(kind => {
+            const list = pool.filter(r=>r.kind===kind).sort((a,b)=>a.diff-b.diff);
+            return list[Math.floor(list.length/2)];
+          }).filter(Boolean);
+          cases = [...featured,...pool.filter(r=>!featured.includes(r))];
+          page = 0;
+          renderCases();
+        }
+
+        function difference(q) {
+          const effects = Community.effects(scenario(),q,+$('inputA').value,+$('inputB').value);
+          displayEffects(effects);
+          results = residents.map(r=>({...r,...Community.outcome(r,effects)}));
+          const totals = dists.map(d=>Community.summarize(results.filter(r=>r.d===d.id)));
+          const all = Community.summarize(results);
+          $('diffTable').innerHTML = totals.map((row,i) =>
+            `<tr><th scope="row">D${i+1}</th><td class="gain">${row.gain}</td><td>${row.same}</td>
+            <td class="loss">${row.loss}</td><td>${signed(row.diff)}</td></tr>`).join('');
+          $('expected').textContent = signed(Community.expected(effects)) + ' pts';
+          $('avgDiff').textContent = signed(all.diff) + ' pts';
+          $('overlap').textContent = 'Both effects apply to ' + all.both + ' of ' + all.count + '. No keeps current conditions.';
+          $('diffTime').textContent = $('qa').textContent = $('qb').textContent = qLabel(q);
+          $('compareTime').value = q;
+          $('compareTime').setAttribute('aria-valuetext',qLabel(q));
+          $('gl').innerHTML = groups.map(g=>{
+            const row = Community.summarize(results.filter(r=>r.group === g));
+            const bar = kinds.map(kind => `<i class="${kind}" style="width:${100*row[kind]/row.count}%"></i>`).join('');
+            return `<div class="gr"><div>${esc(g.n)} <span class="val"><b>${signed(row.diff)}</b> pts</span></div>
+              <div class="breakdown">${bar}</div>
+              <small>${row.gain} better · ${row.same} same · ${row.loss} worse</small></div>`;
+          }).join('');
+          renderSelection();
+          if (document.querySelector('.paired').open) renderPair();
+        }
+        function renderPair() {
+          const totals = dists.map(d=>Community.summarize(results.filter(r=>r.d===d.id)));
+          drawMap('ca',results,totals,'gain');
+          drawMap('cb',results,totals,'loss');
+        }
+        document.querySelector('.paired').ontoggle = e => { if (e.target.open) renderPair(); };
+        $('changeCount').onclick = e=>{
+          const kind = e.target.closest('button')?.dataset.outcome;
+          if (!kind) return;
+          filter = filter === kind ? '' : kind;
+          renderSelection();
+        };
+        $('showAll').onclick = ()=>{ filter=''; renderSelection(); };
+        $('prevCase').onclick = ()=>{ page--; renderCases(); };
+        $('nextCase').onclick = ()=>{ page++; renderCases(); };
+        $('diffMap').onclick = e=>{
+          const id = +e.target.closest('[data-id]')?.dataset.id;
+          if (!id) return;
+          pause();
+          page = Math.floor(cases.findIndex(r=>r.id===id)/3);
+          renderCases();
+          const card = $('voices').querySelector('[data-id="'+id+'"]');
+          card.classList.add('chosen');
+          card.scrollIntoView({block:'nearest'});
+        };
+
+        function qLabel(q) {
+          if (!q) return 'Today';
+          return `Q${((q-1)%4)+1} ${2027+Math.floor((q-1)/4)} · year ${Math.ceil(q/4)}`;
         }
         function frame(ts) {
           if (playing) {
-            const dt = Math.min(64, ts - (last || ts));
-            t = Math.min(Q, t + dt / 550);
-            if (t >= Q) {
-              playing = false;
-              $('go').disabled = false;
-              finish();
-            }
+            t = Math.min(Q,t + Math.min(64,ts-(last||ts))/550);
+            if (t>=Q) pause();
           }
           last = ts;
-          draw('a');
-          draw('b');
-          $('qa').textContent = $('qb').textContent = qLabel(t);
-          $('sa').innerHTML = stats('a');
-          $('sb').innerHTML = stats('b');
+          const q = Math.floor(t);
+          showImpact(q);
+          if (rendered !== q) {
+            difference(q);
+            rendered = q;
+          }
           if (playing) pendingFrame = requestAnimationFrame(frame);
-        }
-
-        /* ---- results ---- */
-        function finish() {
-          const rows = GROUPS.map((g) => {
-            let da = 0,
-              db = 0,
-              n = 0,
-              oa = 0,
-              ob = 0;
-            residents.forEach((r, k) => {
-              if (r.g !== g.k) return;
-              n++;
-              const A = runs.a.hist[k][Q],
-                B = runs.b.hist[k][Q];
-              da += A.out ? -0.5 : A.dw;
-              db += B.out ? -0.5 : B.dw;
-              oa += A.out;
-              ob += B.out;
-            });
-            return { g, n, diff: n ? ((da - db) / n) * 100 : 0, oa, ob };
-          });
-          const max = Math.max(4, ...rows.map((r) => Math.abs(r.diff)));
-          $('gl').innerHTML = rows
-            .map((r) => {
-              const w = (Math.abs(r.diff) / max) * 50,
-                pos = r.diff >= 0;
-              const fill = `<span class="fill" style="${pos ? 'left:50%' : 'left:' + (50 - w) + '%'};width:${w}%;background:${pos ? C.pos : C.neg}"></span>`;
-              const outTxt = r.oa !== r.ob ? ` · ${r.oa - r.ob > 0 ? '+' : ''}${r.oa - r.ob} pushed out` : '';
-              return `<div class="gr"><span>${esc(r.g.n)} <span style="color:var(--faint)">(${r.n})</span></span><span class="track">${fill}</span><span class="val"><b>${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(1)}</b> pts${outTxt}</span></div>`;
-            })
-            .join('');
-          voices();
-        }
-        function voices() {
-          const P = PROPS[prop];
-          const scored = residents
-            .map((r, k) => {
-              const A = runs.a.hist[k][Q],
-                B = runs.b.hist[k][Q];
-              return { r, A, B, d: (A.out ? -0.5 : A.dw) - (B.out ? -0.5 : B.dw) };
-            })
-            .filter((v) => Math.abs(v.d) > 0.01)
-            .sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
-          const seen = new Set(),
-            pick = [];
-          for (const v of scored) {
-            if (pick.length === 3) break;
-            if (!seen.has(v.r.g)) {
-              seen.add(v.r.g);
-              pick.push(v);
-            }
-          }
-          for (const v of scored) {
-            if (pick.length === 3) break;
-            if (!pick.includes(v)) pick.push(v);
-          }
-          if (!pick.length) {
-            $('voices').innerHTML =
-              '<p class="empty">Nobody\'s life changed much either way. That is a finding too.</p>';
-            return;
-          }
-          const ONE = {
-            seniors: 'senior',
-            renters: 'renter',
-            families: 'parent',
-            immig: 'immigrant',
-            workers: 'service worker',
-            smallbiz: 'small business owner',
-            youth: 'young adult',
-            unhoused: 'unhoused neighbor',
-          };
-          const gname = (k) => ONE[k];
-          $('voices').innerHTML = pick
-            .map(({ r, A, B, d }, n) => {
-              let line;
-              if (B.out && !A.out)
-                line = `I can stay in San Ramon if this passes. Otherwise, rent pushes me out in year ${Math.ceil(runs.b.state[r.i].outQ / 4)}.`;
-              else if (A.out && !B.out)
-                line =
-                  "Oddly, the yes vote didn't save me. Bad luck caught up with me anyway, and that is worth looking into.";
-              else if (r.unhoused && !A.unhoused && B.unhoused)
-                line = "In one future I have a key to my own door. In the other I'm still sleeping outside.";
-              else if (d > 0)
-                line = `After five years, my wellbeing score is ${(d * 100).toFixed(1)} points higher if the proposal passes. I stay in San Ramon in both scenarios.`;
-              else line = "The change didn't reach people like me, and costs kept climbing.";
-              const tenure =
-                r.g === 'renters' ? '' : r.renter ? ' · renter' : r.unhoused ? ' · unhoused today' : ' · owner';
-              return `<div class="voice" style="--c:${d > 0 ? C.pos : C.neg}"><q>“${esc(line)}”</q><small>${esc(gname(r.g))}, ${r.age}, ${esc(DN[r.d])}${tenure} · <span class="vsrc">simulated outcome</span></small></div>`;
-            })
-            .join('');
-          const fate = (s, st) =>
-            s.out
-              ? `pushed out of the city in year ${Math.ceil(st.outQ / 4)}`
-              : `${s.unhoused ? 'still unhoused' : 'housed'}, wellbeing ${s.dw >= 0 ? 'up' : 'down'} ${Math.abs(Math.round(s.dw * 100))} points over five years`;
-          const people = pick.map(({ r, A, B }) => ({
-            who: `${gname(r.g)}, age ${r.age}, ${DN[r.d]}${r.g === 'renters' ? '' : r.renter ? ', rents' : r.unhoused ? ', unhoused today' : ', owns their home'}`,
-            yes: fate(A, runs.a.state[r.i]),
-            no: fate(B, runs.b.state[r.i]),
-          }));
-          const runId = runs;
-          if (!HS.db) return;
-          fetch('/api/simVoices', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ proposal: P.t, people }),
-          })
-            .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-            .then((j) => {
-              if (runs !== runId) return;
-              document.querySelectorAll('#voices .voice').forEach((el, k) => {
-                if (j.quotes[k]) {
-                  el.querySelector('q').textContent = '“' + j.quotes[k] + '”';
-                  el.querySelector('.vsrc').textContent = 'AI wording based on this simulation';
-                }
-              });
-            })
-            .catch(() =>
-              document.querySelectorAll('#voices .vsrc').forEach((el) => (el.textContent = 'template wording')),
-            );
         }
 
         /* ---- controls ---- */
@@ -1036,118 +603,116 @@
             ', 2026 · ' +
             p.ref +
             ' ↗</a>';
+          const {gain,loss,basis} = profile();
+          $('gainTitle').textContent = gain;
+          $('lossTitle').textContent = loss;
+          $('basis').textContent = basis;
           const assumptions = [
-            ...p.as,
-            'The model distributes fictional residents evenly across the four districts. Each has one primary community group.',
-            'Housing affordability contributes 40% of wellbeing, health 30% and job security 30%. Group averages assign a 50-point loss to displacement.',
-            'Baseline rent burden grows by 0.5% per quarter. Each quarter, unhoused residents have a 2% chance of finding housing. Both scenarios use identical random events.',
-            'The model excludes opportunity costs, taxes and alternative uses of funds.',
+            'No holds conditions constant at zero. Yes adds the benefit and subtracts the cost for each affected person. Points are a comparison scale, not measured wellbeing.',
+            'The expected average is the chance of a benefit times its size, minus the chance of a cost times its size. The sample average uses the individual outcomes shown on the map.',
+            'The default five-year plan assumes a 25% chance and 3 points for each effect. These are illustrative assumptions. Each person may experience either effect, both or neither.',
+            'For each effect, the model divides activity to date by the default five-year total and caps the ratio at 2. It multiplies both probability and size by the square root of that ratio.',
+            'The same sample appears under both votes. Group and district labels are spread roughly evenly. They do not determine who benefits or bears a cost. Differences between groups can arise by chance.',
+            'A gray dot means no net change to two decimal places. Larger marks show larger differences. The first examples show a middle outcome from each category.',
+            'This comparison covers the two effects listed above. It excludes other consequences and alternative uses of funds.',
           ];
           $('assume').innerHTML = assumptions.map((a) => '<li>' + esc(a) + '</li>').join('');
         }
-        function reset() {
-          cancelAnimationFrame(pendingFrame);
-          $('go').disabled = false;
-          hover = -1;
-          playing = false;
-          t = 0;
-          runs = null;
-          residents = makeResidents(+$('n').value);
-          frame(0);
-          $('gl').innerHTML = '<p class="empty">Run the simulation to see each group\'s difference.</p>';
-          $('voices').innerHTML =
-            '<p class="empty">Run a scenario to compare outcomes for individual simulated residents.</p>';
+        let shownQuarter = -1;
+        function setupProgram() {
+          const { controls, method } = scenario();
+          $('program').textContent = PROPS[prop].t;
+          $('method').innerHTML = method;
+          controls.forEach(([title, min, max, step, value], i) => {
+            const key = i ? 'B' : 'A';
+            $('label' + key).textContent = title;
+            Object.assign($('input' + key), { min, max, step, value });
+          });
         }
-        $('n').addEventListener('input', (e) => {
-          $('nv').textContent = e.target.value;
-          reset();
-        });
-        $('prop').addEventListener('change', (e) => {
-          prop = +e.target.value;
-          showAssume();
-          reset();
-        });
-        $('go').addEventListener('click', () => {
-          if (!runs || t >= Q) {
-            reset();
-            const P = PROPS[prop];
-            runs = { a: simulate(residents, P, true), b: simulate(residents, P, false) };
-            t = 0;
+        function showImpact(q, redraw = false) {
+          if (!redraw) programMap.move(t);
+          if (shownQuarter === q && !redraw) return;
+          shownQuarter = q;
+          const { scene, calculate } = scenario();
+          const a = +$('inputA').value, b = +$('inputB').value;
+          if (redraw) {
+            $('valueA').textContent = a.toLocaleString('en-US');
+            $('valueB').textContent = b.toLocaleString('en-US');
+            programMap.drawScene(scenario(), a, b);
+            programMap.move(t);
+            $('scene').setAttribute('aria-label', scene === 'bus' ? a + ' school buses' :
+              scene === 'van' ? a + ' commuter vans' : PROPS[prop].t);
           }
+          const metrics = calculate(q, a, b);
+          programMap.update(q, metrics);
+          $('metrics').innerHTML = metrics.map(({ value, label, unit = '' }) => {
+            const style = label === 'Net CO₂ avoided' ? ' net' : label === 'Extra CO₂ emitted' ? ' extra' : '';
+            return `<div class="metric${style}"><strong>${value}${unit ? '<small>' + unit + '</small>' : ''}</strong>${label}</div>`;
+          }).join('');
+          $('timeline').value = q;
+          const label = q === Q ? '5-year estimate' : q === 0 ? 'Start' : 'Estimate · ' + (q * 3) + ' months';
+          $('impactTime').textContent = label;
+          $('timeline').setAttribute('aria-valuetext', label);
+        }
+        function refreshCommunity() {
+          difference(Math.floor(t));
+          rendered = Math.floor(t);
+        }
+        function updateControls() {
+          $('go').textContent = playing ? 'Ⅱ Pause' : t > 0 && t < Q ? '▶ Resume' : '▶ Run 5 years';
+        }
+        function pause() {
+          cancelAnimationFrame(pendingFrame);
+          playing = false;
+          updateControls();
+        }
+        function reset() {
+          t = Q;
+          pause();
+          filter = '';
+          sample = 0;
+          makeResidents();
+          programMap.clearSelection();
+          setupProgram();
+          showAssume();
+          showImpact(Q,true);
+          refreshCommunity();
+        }
+        $('n').oninput = () => { makeResidents(); refreshCommunity(); };
+        $('resample').onclick = () => { sample++; makeResidents(); refreshCommunity(); };
+        for (const input of [$('inputA'), $('inputB')]) {
+          input.oninput = () => {
+            showImpact(Math.floor(t), true);
+            refreshCommunity();
+          };
+        }
+        $('prop').onchange = (e) => {
+          prop = +e.target.value;
+          if (location.protocol !== 'file:') {
+            const url = new URL(location.href);
+            url.searchParams.set('file', PROPS[prop].file);
+            history.replaceState(null, '', url);
+          }
+          reset();
+        };
+        $('compareTime').oninput = $('timeline').oninput = (e) => {
+          t = +e.target.value;
+          pause();
+          frame(0);
+        };
+        $('go').onclick = () => {
+          if (playing) return pause();
+          if (t >= Q) t = 0;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = Q;
           playing = true;
           last = 0;
-          $('go').disabled = true;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = Q;
+          updateControls();
           pendingFrame = requestAnimationFrame(frame);
-        });
-        $('reset').addEventListener('click', reset);
-        document.addEventListener('hs:theme', () => {
-          readColors();
-          draw('a');
-          draw('b');
-        });
-        /* ---- hover: follow one person in both futures ---- */
-        const tip = $('tip');
-        function onMove(e, key) {
-          const rect = e.target.getBoundingClientRect(),
-            mx = ((e.clientX - rect.left) / rect.width) * W,
-            my = ((e.clientY - rect.top) / rect.height) * H;
-          let best = -1,
-            bd = 14;
-          residents.forEach((r, k) => {
-            const [x, y] = locations[key][k] || [r.x, r.y];
-            const dd = Math.hypot(x - mx, y - my);
-            if (dd < bd) {
-              bd = dd;
-              best = k;
-            }
-          });
-          hover = best;
-          draw('a');
-          draw('b');
-          if (best < 0) {
-            tip.style.opacity = 0;
-            return;
-          }
-          const r = residents[best],
-            g = GROUPS.find((x) => x.k === r.g).n;
-          let body = `${r.age} · ${r.renter ? 'renter' : r.unhoused ? 'unhoused' : 'owner'} · ${DN[r.d]}`;
-          if (runs) {
-            const q = Math.min(Q, Math.floor(t)),
-              A = runs.a.hist[best][q],
-              B = runs.b.hist[best][q];
-            const f = (s) =>
-              s.out
-                ? 'pushed out of San Ramon'
-                : (s.dw >= 0 ? '+' : '') +
-                  Math.round(s.dw * 100) +
-                  ' pts' +
-                  (s.unhoused ? ', still unhoused' : '');
-            body += `<br>Yes: ${f(A)}<br>No: ${f(B)}`;
-          }
-          tip.innerHTML = `<b>${esc(g)}</b>${body}`;
-          tip.style.opacity = 1;
-          tip.style.left = Math.max(4, Math.min(e.clientX + 14, innerWidth - 290)) + 'px';
-          tip.style.top = e.clientY + 14 + 'px';
-        }
-        Object.entries(cvs).forEach(([k, c]) => {
-          c.addEventListener('mousemove', (e) => onMove(e, k));
-          c.addEventListener('mouseleave', () => {
-            hover = -1;
-            draw('a');
-            draw('b');
-            tip.style.opacity = 0;
-          });
-        });
-
-        const FILES = PROPS.map((p) => p.file),
-          qf = new URLSearchParams(location.search).get('file');
-        if (qf && FILES.includes(qf)) {
-          prop = FILES.indexOf(qf);
-          $('prop').value = prop;
-        }
-        readColors();
-        showAssume();
+        };
+        $('reset').onclick = reset;
+        const qf = new URLSearchParams(location.search).get('file');
+        prop = Math.max(0,PROPS.findIndex(p=>p.file===qf));
+        $('prop').value = prop;
         reset();
       })();
     </script>
