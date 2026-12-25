@@ -52,22 +52,6 @@
         font-size: 14px;
         color: var(--ink);
       }
-      .slider {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      .slider input {
-        flex: 1;
-        accent-color: var(--accent);
-      }
-      .slider .num {
-        font-size: 20px;
-        color: var(--ink);
-        min-width: 62px;
-        text-align: right;
-      }
-
       .run {
         display: flex;
         gap: 8px;
@@ -231,8 +215,9 @@
 
       <section class="intro">
         <h2>Policy simulator</h2>
+        <p>Choose a proposal, adjust the sliders and see what could change over five years.</p>
       </section>
-      <section class="controls" aria-label="Simulation settings">
+      <section class="controls" id="settings" aria-label="Simulation settings">
         <label class="f">Council proposal<select id="prop"></select></label>
         <label class="f">
           <span><span id="labelA"></span><output id="valueA" for="inputA"></output></span>
@@ -242,9 +227,7 @@
           <span><span id="labelB"></span><output id="valueB" for="inputB"></output></span>
           <input type="range" id="inputB" aria-labelledby="labelB" />
         </label>
-        <div class="run">
-          <button class="btn" id="go">▶ Run 5 years</button><button class="btn ghost" id="reset">Reset</button>
-        </div>
+        <button class="btn ghost" id="reset" title="Restore the default settings and five-year estimate">Reset settings</button>
       </section>
 
       <section id="impact" class="card" aria-labelledby="program">
@@ -253,37 +236,44 @@
             <h3 id="program"></h3>
             <p id="context"></p>
           </div>
-          <span class="badge" id="impactTime"></span>
+          <a class="jump" href="#community">Community impact ↓</a>
+        </div>
+        <div class="run" role="group" aria-label="Simulation playback">
+          <button class="btn" id="go">▶ Run 5 years</button>
+          <select id="speed" aria-label="Playback speed" title="Playback speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <div class="scrub">
+            <input id="timeline" aria-label="Estimated impact by quarter" type="range" min="0" max="20" value="20" />
+            <div id="years" role="group" aria-label="Jump to a year"></div>
+          </div>
+          <span id="impactTime"></span>
         </div>
         <div class="impact-body">
           <div class="map-stage">
             <div id="scene" role="img"></div>
-            <div id="mapKey"></div>
+            <div class="map-tools">
+              <span id="mapKey"></span>
+              <button id="motion" hidden></button>
+            </div>
           </div>
           <div class="program-data">
             <div id="metrics"></div>
-            <h4 id="mapTitle"></h4>
+            <div class="routes-head"><h4 id="mapTitle"></h4><button id="allRoutes" hidden>Show all routes</button></div>
             <div id="routes"></div>
             <p id="routeInfo"></p>
           </div>
         </div>
-        <div class="timeline">
-          <span>Start</span>
-          <input id="timeline" aria-label="Estimated impact by quarter" type="range" min="0" max="20" value="20" />
-          <span>Year 5</span>
-        </div>
         <details><summary>How we calculate these estimates</summary><p id="method"></p></details>
       </section>
 
-      <details class="comparison" open>
+      <details class="comparison" id="community" open>
         <summary>Community impact</summary>
         <div class="compare-head">
-          <p>Estimates update with the proposal and timeline. Group and district differences arise by chance.</p>
-          <label for="n">People on map</label>
-          <div class="slider">
-            <input id="n" type="range" min="100" max="1000" step="50" value="100" aria-describedby="nv" />
-            <span class="num" id="nv">100</span>
-          </div>
+          <p>Compare passing the proposal with keeping things as they are. Each dot represents a simulated resident. Differences between groups and districts arise by chance.</p>
+          <span><strong id="nv"></strong> simulated residents</span>
           <button class="btn ghost" id="resample">New sample</button>
         </div>
         <div class="tradeoffs">
@@ -303,7 +293,7 @@
           <div class="impact-body">
             <div id="diffMap" role="img" aria-label="Change in wellbeing by district"></div>
             <div class="diff-data">
-              <div class="card-h"><h3>Yes compared with no</h3><span id="diffTime" class="q"></span></div>
+              <div class="card-h"><h3>If the proposal passes</h3><span id="diffTime" class="q"></span></div>
               <div id="changeCount" role="group" aria-label="Filter the map and individual outcomes">
                 <button data-outcome="gain" class="gain"><strong>0</strong>Better off</button>
                 <button data-outcome="same" class="same"><strong>0</strong>No net change</button>
@@ -315,6 +305,7 @@
                 <tbody id="diffTable"></tbody>
               </table>
               <p class="averages">Model average <strong id="expected"></strong> · Sample <strong id="avgDiff"></strong></p>
+              <p>Positive scores mean a benefit. Negative scores mean a cost. Points are illustrative.</p>
               <p id="overlap"></p>
               <div class="timeline">
                 <span>Start</span>
@@ -355,6 +346,7 @@
             </div>
           </article>
         </section>
+        <a class="back" href="#settings">↑ Back to settings</a>
       </details>
       <footer>
         Boundaries from
@@ -382,6 +374,7 @@
             (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
           );
         const Q = 20; // 20 quarters = 5 years
+        const quarterMs = 550;
 
         const PROPS = window.PROPOSALS;
 
@@ -429,15 +422,15 @@
         const signed = n => (n >= .005 ? '+' : '') + (Math.abs(n) < .005 ? 0 : n).toFixed(2);
         const scenario = () => IMPACTS[PROPS[prop].file];
         const profile = () => Community.profiles[scenario().scene];
+        const residentCount = 1000;
+        $('nv').textContent = residentCount.toLocaleString('en-US');
         let sample = 0, residents = [], results = [], cases = [], page = 0, filter = '';
-        let prop = 0, t = Q, playing = false, pendingFrame = 0, last = 0, rendered = -1;
+        let prop = 0, t = Q, playback = 'idle', pendingFrame = 0, last = 0, rendered = -1;
 
         function makeResidents() {
-          const n = +$('n').value;
-          $('nv').textContent = n.toLocaleString('en-US');
-          residents = Array.from({length:n}, (_,i) => {
+          residents = Array.from({length:residentCount}, (_,i) => {
             const d = dists[i % dists.length];
-            const [x,y] = spot(d, i + sample * 1000);
+            const [x,y] = spot(d, i + sample * residentCount);
             // Give each group equal representation, rotating groups within districts.
             const group = groups[(Math.floor(i / 4) + 3*(i%4)) % groups.length];
             return {id:i+1, d:d.id, x, y, group, ...Community.exposure(hash,i,sample,+PROPS[prop].file)};
@@ -461,7 +454,7 @@
           });
           const points = rows.filter(r => !kind || r.kind === kind);
           const marks = points.map(r => {
-            const radius = (residents.length > 450 ? 1.7 : 3) + Math.min(2,Math.abs(r.diff)/3);
+            const radius = 1.7 + Math.min(2,Math.abs(r.diff)/3);
             const title = `<title>#${r.id} · ${esc(r.group.n)} · D${r.d} · ${labels[r.kind]} · ${signed(r.diff)} pts</title>`;
             const attr = `class="point ${r.kind}" data-id="${r.id}" fill="${colors[r.kind]}" stroke="#0a2035" stroke-width="1"`;
             return r.kind === 'loss'
@@ -507,7 +500,7 @@
             el.querySelector('strong').textContent = all[type];
             el.setAttribute('aria-pressed',filter === type);
           });
-          $('mapHint').textContent = filter ? labels[filter] + ' · people per district' : 'Select a count to filter the map and examples.';
+          $('mapHint').textContent = filter ? labels[filter] + ' · people per district' : 'Select a count to filter, or a dot to see a person’s outcome.';
           $('showAll').hidden = !filter;
           // Start with a median example from each nonempty category. Keep every case accessible.
           const pool = results.filter(r => !filter || r.kind === filter);
@@ -531,7 +524,7 @@
             <td class="loss">${row.loss}</td><td>${signed(row.diff)}</td></tr>`).join('');
           $('expected').textContent = signed(Community.expected(effects)) + ' pts';
           $('avgDiff').textContent = signed(all.diff) + ' pts';
-          $('overlap').textContent = 'Both effects apply to ' + all.both + ' of ' + all.count + '. No keeps current conditions.';
+          $('overlap').textContent = all.both + ' of ' + all.count + ' people experience both a benefit and a cost.';
           $('diffTime').textContent = $('qa').textContent = $('qb').textContent = qLabel(q);
           $('compareTime').value = q;
           $('compareTime').setAttribute('aria-valuetext',qLabel(q));
@@ -563,7 +556,7 @@
         $('diffMap').onclick = e=>{
           const id = +e.target.closest('[data-id]')?.dataset.id;
           if (!id) return;
-          pause();
+          if (playback === 'playing') stopPlayback('paused');
           page = Math.floor(cases.findIndex(r=>r.id===id)/3);
           renderCases();
           const card = $('voices').querySelector('[data-id="'+id+'"]');
@@ -576,9 +569,9 @@
           return `Q${((q-1)%4)+1} ${2027+Math.floor((q-1)/4)} · year ${Math.ceil(q/4)}`;
         }
         function frame(ts) {
-          if (playing) {
-            t = Math.min(Q,t + Math.min(64,ts-(last||ts))/550);
-            if (t>=Q) pause();
+          if (playback === 'playing') {
+            t = Math.min(Q, t + Math.min(64, ts - (last || ts)) * Number($('speed').value) / quarterMs);
+            if (t >= Q) stopPlayback();
           }
           last = ts;
           const q = Math.floor(t);
@@ -587,11 +580,18 @@
             difference(q);
             rendered = q;
           }
-          if (playing) pendingFrame = requestAnimationFrame(frame);
+          if (playback === 'playing') pendingFrame = requestAnimationFrame(frame);
         }
 
         /* ---- controls ---- */
         $('prop').innerHTML = PROPS.map((p, i) => `<option value="${i}">${esc(p.t)}</option>`).join('');
+        for (let year = 0; year <= Q / 4; year++) {
+          const button = document.createElement('button');
+          button.textContent = year ? 'Year ' + year : 'Start';
+          button.onclick = () => seek(year * 4);
+          $('years').append(button);
+        }
+        document.querySelector('.jump').onclick = () => { $('community').open = true; };
         function showAssume() {
           const p = PROPS[prop];
           $('context').innerHTML =
@@ -630,7 +630,6 @@
           });
         }
         function showImpact(q, redraw = false) {
-          if (!redraw) programMap.move(t);
           if (shownQuarter === q && !redraw) return;
           shownQuarter = q;
           const { scene, calculate } = scenario();
@@ -639,7 +638,6 @@
             $('valueA').textContent = a.toLocaleString('en-US');
             $('valueB').textContent = b.toLocaleString('en-US');
             programMap.drawScene(scenario(), a, b);
-            programMap.move(t);
             $('scene').setAttribute('aria-label', scene === 'bus' ? a + ' school buses' :
               scene === 'van' ? a + ' commuter vans' : PROPS[prop].t);
           }
@@ -650,25 +648,29 @@
             return `<div class="metric${style}"><strong>${value}${unit ? '<small>' + unit + '</small>' : ''}</strong>${label}</div>`;
           }).join('');
           $('timeline').value = q;
-          const label = q === Q ? '5-year estimate' : q === 0 ? 'Start' : 'Estimate · ' + (q * 3) + ' months';
+          const label = q === Q ? '5-year estimate' : q === 0 ? 'Start' : 'Year ' + Math.ceil(q / 4) + ' · Q' + ((q-1)%4 + 1);
           $('impactTime').textContent = label;
           $('timeline').setAttribute('aria-valuetext', label);
+          for (const [i, button] of [...$('years').children].entries()) {
+            button.setAttribute('aria-current', i * 4 === q);
+          }
         }
         function refreshCommunity() {
           difference(Math.floor(t));
           rendered = Math.floor(t);
         }
         function updateControls() {
-          $('go').textContent = playing ? 'Ⅱ Pause' : t > 0 && t < Q ? '▶ Resume' : '▶ Run 5 years';
+          programMap.pauseVehicles(playback === 'paused');
+          $('go').textContent = playback === 'playing' ? 'Ⅱ Pause' : playback === 'paused' ? '▶ Resume' : '▶ Run 5 years';
         }
-        function pause() {
+        function stopPlayback(state = 'idle') {
           cancelAnimationFrame(pendingFrame);
-          playing = false;
+          playback = state;
           updateControls();
         }
         function reset() {
           t = Q;
-          pause();
+          stopPlayback();
           filter = '';
           sample = 0;
           makeResidents();
@@ -678,7 +680,6 @@
           showImpact(Q,true);
           refreshCommunity();
         }
-        $('n').oninput = () => { makeResidents(); refreshCommunity(); };
         $('resample').onclick = () => { sample++; makeResidents(); refreshCommunity(); };
         for (const input of [$('inputA'), $('inputB')]) {
           input.oninput = () => {
@@ -695,22 +696,29 @@
           }
           reset();
         };
-        $('compareTime').oninput = $('timeline').oninput = (e) => {
-          t = +e.target.value;
-          pause();
+        function seek(quarter) {
+          t = quarter;
+          stopPlayback();
           frame(0);
-        };
+        }
+        $('compareTime').oninput = $('timeline').oninput = e => seek(+e.target.value);
         $('go').onclick = () => {
-          if (playing) return pause();
-          if (t >= Q) t = 0;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = Q;
-          playing = true;
+          if (playback === 'playing') return stopPlayback('paused');
+          if (playback !== 'paused') t = 0;
+          if (document.querySelector('.map-stage').getBoundingClientRect().bottom > innerHeight) {
+            $('impact').scrollIntoView({ block: 'start' });
+          }
+          playback = 'playing';
           last = 0;
           updateControls();
-          pendingFrame = requestAnimationFrame(frame);
+          // Paint the baseline immediately, then advance both timelines together.
+          frame(0);
         };
-        $('reset').onclick = reset;
-        const qf = new URLSearchParams(location.search).get('file');
+        $('reset').onclick = () => {
+          $('speed').value = '1';
+          reset();
+        };
+        const qf = new URLSearchParams(location.search).get('file') || '7112';
         prop = Math.max(0,PROPS.findIndex(p=>p.file===qf));
         $('prop').value = prop;
         reset();

@@ -243,10 +243,13 @@
         color: var(--mute);
         align-items: center;
       }
-      .agenda {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+      #meeting {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid var(--line-2);
+        border-radius: 8px;
+        font-size: 13px;
+        background: var(--surface-2);
       }
       .item {
         border: 1px solid var(--line);
@@ -262,16 +265,14 @@
         font-size: 13px;
         line-height: 1.35;
       }
-      .item p {
-        margin: 0;
-        color: var(--mute);
-        font-size: 12px;
-      }
-      .item .row {
+      .item .row, #otherSims .row {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
+      }
+      .item .row {
+        flex-wrap: wrap;
         font-size: 11.5px;
         color: var(--mute);
       }
@@ -558,28 +559,24 @@
         color: #fff;
         text-shadow: 0 1px 2px #0006;
       }
-      .item .row {
-        flex-wrap: wrap;
-      }
-      .item b {
-        font-weight: 600;
-      }
-      .item a:hover,
       footer a:hover {
         color: var(--accent);
       }
       #agenda {
         display: grid;
         gap: 8px;
+        max-height: 38rem;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
       }
-      #agenda summary {
+      #otherSims summary {
         cursor: pointer;
         color: var(--mute);
         font-size: 13px;
       }
-      #agenda li {
-        margin-block: 8px;
-        font-size: 12px;
+      #otherSims .row {
+        margin-top: 10px;
+        font-size: 13px;
       }
       @media (max-width: 1050px) {
         .grid:not(.main) {
@@ -833,11 +830,16 @@
             <div class="card-h">
               <div>
                 <h2>Council agenda</h2>
-                <p id="agSub"></p>
+                <p id="agSub" role="status"></p>
               </div>
-              <a class="badge" href="https://sanramonca.portal.civicclerk.com/">CivicClerk ↗</a>
+              <a class="badge" id="agendaSource" target="_blank" rel="noopener" href="https://sanramonca.portal.civicclerk.com/">CivicClerk ↗</a>
             </div>
-            <div id="agenda"></div>
+            <select id="meeting" aria-label="Council meeting"></select>
+            <div id="agenda" role="region" aria-label="Meeting items" tabindex="0"></div>
+            <details id="otherSims">
+              <summary>More council simulations</summary>
+              <div id="simLinks"></div>
+            </details>
           </article>
         </section>
       </main>

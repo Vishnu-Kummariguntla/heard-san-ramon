@@ -2,9 +2,49 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
+async function checkAgenda(browser) {
+  const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
+  page.setDefaultTimeout(4000);
+  await page.clock.install();
+  let response = null;
+  await page.route('**/api/city', (route) => route.fulfill({
+    contentType: 'application/json', body: JSON.stringify(response),
+  }));
+  await page.goto(base);
+  const saved = await page.evaluate(() => SR_CITY);
+  assert.equal(await page.locator('#agenda .item').count(), saved.agenda.items.length);
+  let timestamp = Date.parse(saved.updated);
+  async function poll(agenda) {
+    timestamp += 1800000;
+    response = agenda && { updated: new Date(timestamp).toISOString(), agenda, previous: [saved.agenda] };
+    const done = page.waitForResponse(r => r.url().endsWith('/api/city'));
+    await page.clock.fastForward('30:00');
+    await done;
+  }
+  const next = {
+    event: 99999, date: '2027-01-12', url: 'https://sanramonca.portal.civicclerk.com/event/99999',
+    items: [{ file: '99901', number: '5.1', title: 'New <test> crossing' }],
+  };
+  await poll(next);
+  await page.getByText('New <test> crossing').waitFor();
+  assert.equal(await page.locator('#agenda test, #agenda .sim').count(), 0);
+  assert.equal(await page.getAttribute('#agLink', 'href'), next.url);
+  next.items.push({ file: '99902', number: '5.2', title: 'New park' });
+  await poll(next);
+  await page.getByText('New park', { exact: true }).waitFor();
+  assert.equal(await page.innerText('#agCount'), '2');
+  await poll(null);
+  assert.equal(await page.locator('#agenda .item').count(), 2);
+  await page.selectOption('#meeting', { index: 1 });
+  assert.equal(await page.getAttribute('#agLink', 'href'), saved.agenda.url);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
+    await checkAgenda(browser);
     const p = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
     const errors = [];
     p.on('pageerror', (e) => {
@@ -64,6 +104,7 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
     await p.check('#consent');
     await p.click('#send');
     await p.click('#doneCard a');
+    await p.waitForLoadState('domcontentloaded');
     assert.equal(await p.innerText('#count'), '1');
     assert.equal(await p.innerText('.voice q'), 'Please run more buses <test>');
     assert.equal(await p.innerText('#top'), 'Transit');
@@ -84,6 +125,7 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
     await p.click('#grp [data-v=workers]');
     await p.click('#send');
     await p.click('#doneCard a');
+    await p.waitForLoadState('domcontentloaded');
     assert.equal(await p.innerText('#count'), '2');
     assert.equal(await p.locator('.voice').count(), 1);
     assert.match(await p.innerText('#reportStatus'), /1 report counted without shared text/);
@@ -103,16 +145,22 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
     await p.click('#moreReports');
     assert.equal(await p.locator('.report').count(), 9);
     assert.match(await p.innerText('#reportStatus'), /1 report counted without shared text/);
-    await p.click('.sim >> nth=3');
+    const trafficPlan = p.locator('.sim[href$="file=7168"]');
+    if (!(await trafficPlan.isVisible())) await p.click('#otherSims summary');
+    await trafficPlan.click();
     assert.equal(await p.inputValue('#prop'), '3');
+    await p.getByRole('button', {name:'Year 2',exact:true}).click();
+    assert.equal(await p.inputValue('#timeline'), '8');
+    assert.equal(await p.inputValue('#compareTime'), '8');
+    await p.selectOption('#speed','2');
+    await p.click('#reset');
+    assert.equal(await p.inputValue('#speed'),'1');
     await p.click('[data-theme-btn=fog]');
-    await p.evaluate(() => {
-      const n = document.querySelector('#n');
-      n.value = 1000;
-      n.dispatchEvent(new Event('input'));
-    });
+    assert.equal(await p.innerText('#nv'), '1,000');
+    assert.equal(await p.locator('.compare-head input').count(), 0);
     for (let i = 0; i < 6; i++) {
       await p.selectOption('#prop', String(i));
+      assert.equal(await p.isVisible('#motion'), [1,3,4,5].includes(i));
       assert.equal(await p.locator('#metrics .metric').count(), 4);
       assert.equal(await p.locator('#scene .land path').count(), 4);
       assert.equal(await p.locator('#diffMap .land path').count(), 4);
@@ -149,6 +197,7 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
       if (i === 4) assert.deepEqual(await estimates(), ['12.5%', '1.50 pts', '12.5%', '1.50 pts']);
       await p.locator('#timeline').press('End');
       await p.click('#resample');
+      assert.equal(await p.locator('#diffMap .point').count(), 1000);
       assert.deepEqual(await estimates(), ['25%', '3.00 pts', '25%', '3.00 pts']);
       await p.click('#reset');
       assert.deepEqual(await counts(), breakdown);
@@ -167,6 +216,9 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
         await p.click('#routes button:first-child');
         assert.match(await p.innerText('#routeInfo'), /1 bus .*48,600 car trips avoided/);
         assert.equal(await p.getAttribute('#routes button:first-child','aria-pressed'), 'true');
+        await p.click('#allRoutes');
+        assert.equal(await p.locator('#routes [aria-pressed=true]').count(), 0);
+        await p.click('#routes button:first-child');
         await p.locator('#inputA').press('End');
         assert.notEqual(await p.innerText('#avgDiff'), baseDiff);
         assert.deepEqual(await estimates(), ['35.4%', '4.24 pts', '35.4%', '4.24 pts']);
@@ -193,7 +245,24 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
         await p.click('#reset');
         await shot('buses');
       }
-      await p.click('#go');
+      if (i === 4) {
+        // A manually selected quarter is a preview, not a paused run.
+        await p.locator('#inputA').press('End');
+        await p.locator('#compareTime').fill('9');
+        assert.match(await p.innerText('#go'), /Run 5 years/);
+        const initial = await p.getAttribute('#fleet .vehicle', 'transform');
+        await p.click('#go');
+        assert.equal(await p.inputValue('#timeline'), '0');
+        assert.equal(await p.inputValue('#compareTime'), '0');
+        assert.equal((await values())[2], '0');
+        assert.equal(await p.inputValue('#inputA'), '12');
+        await p.waitForFunction(() => document.querySelector('#timeline').value === '1');
+        await p.click('#go');
+        assert.equal(await p.inputValue('#compareTime'), '1');
+        assert.equal((await values())[2], '29,160');
+        assert.notEqual(await p.getAttribute('#fleet .vehicle', 'transform'), initial);
+        await p.click('#reset');
+      }
       await p.waitForSelector('#gl .gr');
       assert.equal(await p.locator('#gl .gr').count(), 8);
       assert.equal(await p.locator('.voice').count(), 3);
@@ -201,6 +270,11 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
       console.log(await p.innerText('#context'), scores.join(' '));
       assert(scores.every((v) => Number.isFinite(Number(v))));
       if (i === 0) await shot('simulation');
+      await p.click('#go');
+      assert.equal(await p.inputValue('#timeline'), '0');
+      assert.match(await p.innerText('#go'), /Pause/);
+      assert.deepEqual(await counts(), [0, 1000, 0]);
+      await p.click('#reset');
     }
     await p.setViewportSize({ width: 375, height: 800 });
     await shot('mobile-sim');
@@ -214,19 +288,54 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
     p.once('dialog', (d) => d.accept());
     await p.click('#clear');
     assert.equal(await p.innerText('#count'), '0');
+    await p.goto(base + '/simulator');
+    assert.equal(await p.inputValue('#prop'), '4');
+    const vehicle = '#fleet .vehicle';
+    const position = () => p.getAttribute(vehicle, 'transform');
+    const waitForMotion = async () => {
+      const start = await position();
+      await p.waitForFunction(
+        prev => document.querySelector('#fleet .vehicle').getAttribute('transform') !== prev, start,
+      );
+      assert.match(await position(), /rotate\(/);
+    };
+    // Vehicle motion starts without a click, including at reduced speed.
+    assert.match(await p.innerText('#motion'), /Pause vehicles/);
+    await waitForMotion();
+    await p.click('#motion');
+    const stopped = await position();
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await position(), stopped);
+    await p.click('#motion');
+    await waitForMotion();
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.goto(base + '/simulator');
+    for (const index of ['1','3','5','4']) {
+      await p.selectOption('#prop', index);
+      await p.locator('#scene').scrollIntoViewIfNeeded();
+      await waitForMotion();
+    }
     if (process.env.ANIMATION) {
-      await p.emulateMedia({ reducedMotion: 'no-preference' });
       await p.goto(base + '/simulator?file=7112');
       const startPosition = await p.getAttribute('#fleet .vehicle', 'transform');
       await p.click('#go');
+      assert(await p.locator('.map-stage').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
       await p.waitForFunction(() => document.querySelector('#timeline').value === '1');
       await p.click('#go');
       assert.match(await p.innerText('#go'), /Resume/);
       assert.notEqual(await p.getAttribute('#fleet .vehicle', 'transform'), startPosition);
+      const frozen = await position();
+      await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await position(), frozen);
       await p.click('#go');
+      assert.equal(await p.inputValue('#compareTime'), '1');
       await p.waitForFunction(() => document.querySelector('#compareTime').value === '20', null, { timeout: 30000 });
       assert.match(await p.innerText('#diffTime'), /year 5/);
-      assert.equal(await p.inputValue('#n'), '100');
+      assert.match(await p.innerText('#go'), /Run 5 years/);
+      await p.click('#go');
+      assert.equal(await p.inputValue('#compareTime'), '0');
+      await p.waitForFunction(() => document.querySelector('#timeline').value === '1');
+      assert.equal(await p.locator('#diffMap .point').count(), 1000);
       console.log('Default animation completed.');
     }
     assert.deepEqual(errors, []);

@@ -40,22 +40,59 @@
   const all = [0, ...districts];
   const format = (n) => n.toLocaleString('en-US');
   const badge = () => (sample ? 'Sample' : HS.hosted ? 'Submitted' : 'Local');
-  function city({ agenda }) {
-    const date = new Date(agenda.date + 'T12:00:00').toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
+  const meetingDate = (agenda) => new Date(agenda.date + 'T12:00:00').toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric',
+  });
+  const simulate = (p) =>
+    `<a class="sim" href="simulator.html?file=${p.file}" aria-label="Simulate ${esc(p.t)}">Simulate ▶</a>`;
+  let meetings = [], checked = 0;
+  function updateAgendaStatus() {
+    const count = meetings[$('meeting').selectedIndex].items.length;
+    const time = new Date(checked).toLocaleString('en-US', {
+      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
     });
+    $('agSub').textContent = count + (count === 1 ? ' item' : ' items') + ' · Checked ' + time;
+  }
+  function showMeeting() {
+    const agenda = meetings[$('meeting').selectedIndex];
+    updateAgendaStatus();
+    const date = meetingDate(agenda);
     $('agCount').textContent = agenda.items.length;
-    $('agLink').href = agenda.url;
+    $('agendaSource').href = $('agLink').href = agenda.url;
     $('agLink').textContent = date + ' · Agenda ↗';
-    $('agSub').textContent = 'Selected proposals from 2026';
-    $('agenda').innerHTML =
-      `<details><summary>Meeting items · ${date}</summary><ol>${agenda.items.map((i) => `<li>${esc(i.title)}</li>`).join('')}</ol></details>` +
-      PROPOSALS.map(
-        (p) =>
-          `<div class="item"><b>${esc(p.t)}</b><p>${esc(p.summary)}</p><div class="row"><a href="https://sanramonca.portal.civicclerk.com/event/${p.event}" target="_blank" rel="noopener">${p.date} · ${p.ref} ↗</a><a class="sim" href="simulator.html?file=${p.file}">Simulate ▶</a></div></div>`,
-      ).join('');
+    const models = new Map(PROPOSALS.map((p) => [p.file, p]));
+    $('agenda').innerHTML = agenda.items.map((item) => {
+      const model = models.get(item.file);
+      const hasModel = model && (!agenda.event || model.event === agenda.event);
+      if (hasModel) models.delete(item.file);
+      const resolution = item.title.match(/^(?:Consider Adoption of|Adopt) Resolution No\. ([\d-]+)\s+[-–]\s+/i);
+      const title = resolution ? item.title.slice(resolution[0].length) : item.title;
+      const ref = resolution ? ' · Res. ' + resolution[1] : '';
+      const label = item.number ? 'Item ' + esc(item.number) : 'Agenda item';
+      return `<div class="item"><div class="row"><span>${label}${ref}</span>${hasModel ? simulate(model) : ''}</div><b>${esc(title)}</b></div>`;
+    }).join('');
+    $('agenda').scrollTop = 0;
+    $('otherSims').hidden = !models.size;
+    $('simLinks').innerHTML = [...models.values()].map((p) =>
+      `<div class="row"><span>${esc(p.t)}</span>${simulate(p)}</div>`
+    ).join('');
+  }
+  $('meeting').onchange = showMeeting;
+  function city({ agenda, previous = [], updated }) {
+    const timestamp = Date.parse(updated);
+    if (!agenda?.items?.length || !Number.isFinite(timestamp) || timestamp <= checked) return;
+    checked = timestamp;
+    const next = [agenda, ...previous];
+    if (JSON.stringify(next) === JSON.stringify(meetings)) return updateAgendaStatus();
+    // Follow new meetings automatically unless the reader chose an older one.
+    const selected = $('meeting').selectedIndex > 0 ? $('meeting').value : null;
+    meetings = next;
+    $('meeting').replaceChildren(...meetings.map((m, index) => {
+      const kind = /special/i.test(m.name) ? ' · Special' : '';
+      return new Option(meetingDate(m) + kind + (index ? '' : ' · Latest'), m.event || m.url);
+    }));
+    if (selected && meetings.some((m) => String(m.event || m.url) === selected)) $('meeting').value = selected;
+    showMeeting();
   }
   $('chips').innerHTML = CONCERNS.map(
     (c) => `<button class="chip" style="--c:var(${c.v})" data-k="${c.k}"><i></i>${esc(c.n)}</button>`,
@@ -349,7 +386,7 @@
         try {
           const res = await fetch('/api/city');
           const data = res.ok && await res.json();
-          if (data?.agenda && Date.parse(data.updated) > Date.parse(SR_CITY.updated)) city(data);
+          if (data?.agenda) city(data);
         } catch { /* The bundled meeting remains available offline. */ }
       };
       refresh();

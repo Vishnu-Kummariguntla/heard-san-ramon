@@ -13,12 +13,16 @@ const port = Number(process.env.PORT || 4173);
 const { readCity } = require('../functions/city');
 let refreshAt = 0;
 let agenda;
+let lastGood;
 function cachedAgenda() {
   if (Date.now() >= refreshAt) {
     refreshAt = Date.now() + 30 * 60 * 1000;
-    agenda = readCity().catch(() => {
+    agenda = readCity().then((data) => {
+      lastGood = data;
+      return data;
+    }).catch(() => {
       refreshAt = Date.now() + 60 * 1000;
-      return null;
+      return lastGood || null;
     });
   }
   return agenda;

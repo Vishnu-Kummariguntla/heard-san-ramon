@@ -25,13 +25,22 @@
   const bolt = (x, y, title, text) =>
     `<g transform="translate(${x} ${y})"><rect x="-42" y="-26" width="84" height="52" rx="9"
       fill="#0c1b2e" stroke="#82abc7"/>${label(0,-6,title,'middle','sub')}${label(0,16,text,'middle','score')}</g>`;
-  const vehicle = type => `<rect x="-10" y="-10" width="20" height="24" rx="5" fill="#081329" opacity=".5"/>
-    <path d="M-7 8v4m14-4v4" stroke="#081329" stroke-width="5" stroke-linecap="round"/>
-    <rect x="-10" y="-12" width="20" height="22" rx="5" stroke="#071323" stroke-width="1.7"
-      fill="${type === 'bus' ? '#ffc446' : type === 'van' ? '#50e2c4' : '#e0ecfa'}"/>
-    <rect x="-7.5" y="-6" width="15" height="8" rx="1.5" fill="#183251"/>
-    <path d="M-5 -9H5M-7 5h4m6 0h4" stroke="#172a41" stroke-width="2"/>
-    ${type === 'patrol' ? '<path d="M-7 -12h7" stroke="#ff4652" stroke-width="4"/><path d="M0 -12h7" stroke="#4f9cff" stroke-width="4"/>' : ''}`;
+  // Top view, with the front facing right along the route tangent.
+  function vehicle(type) {
+    const bus = type === 'bus';
+    const body = bus ? '#ffc345' : type === 'van' ? '#52e1c5' : '#f3f7ff';
+    const half = bus ? 17 : type === 'van' ? 14 : 12;
+    return `<g class="body">
+      <rect x="${-half-2}" y="-9" width="${2*half+4}" height="19" rx="6" fill="#040f20" opacity=".65"/>
+      <rect x="${-half}" y="-7.5" width="${2*half}" height="15" rx="${bus ? 3 : 5}" fill="${body}" stroke="#08152a" stroke-width="1.5"/>
+      <path d="M${half-5} -5.8l1.5 11.6h-5.5L${half-10} -5.8Z" fill="#143856"/>
+      <rect x="${-half+2}" y="-5.5" width="3" height="11" rx="1" fill="#16334e"/>
+      <path d="M${half-2} -5v3m0 4v3" stroke="#fff9bf" stroke-width="2.5"/>
+      <path d="M${1-half} -5v3m0 4v3" stroke="#ed3945" stroke-width="2"/>
+      ${bus ? '<path d="M-11 -5.5H6M-11 5.5H6" stroke="#462d1a" stroke-width="2" stroke-dasharray="3 1"/><rect x="-9" y="-3" width="12" height="6" rx="1" fill="#ffe594"/>' : ''}
+      ${type === 'patrol' ? '<path d="M-2 -7V7" stroke="#09172e" stroke-width="6"/><path d="M-2 -6V0" stroke="#ff4356" stroke-width="4"/><path d="M-2 0V6" stroke="#4d9bff" stroke-width="4"/>' : ''}
+    </g>`;
+  }
   const busNames = {
     CA17: 'California High · West', CA17A: 'California High · East',
     CK14: 'Coyote Creek · Gale Ranch', CK13: 'Coyote Creek · Hidden Crest',
@@ -72,7 +81,7 @@
         <path class="hit" d="${path(points)}" stroke="transparent" stroke-width="14"/>
       </g>`).join('');
     const fleet = lines.map(({fleet},i) => repeats(fleet, j =>
-      `<g class="vehicle" data-line="${i}" data-offset="${j/fleet}">${vehicle(type)}</g>`)).join('');
+      `<g class="vehicle" data-line="${i}" data-offset="${2*j/fleet}"><title>${lines[i].name}</title>${vehicle(type)}</g>`)).join('');
     const destinations = type === 'van' ? destination(222,244,152,310,'Bishop Ranch') :
       type === 'bus' ? destination(279,342,165,352,'California High') +
         (a >= 3 ? destination(360,168,365,78,'Coyote Creek') : '') +
@@ -83,13 +92,14 @@
   }
 
   function streetSignals() {
-    return `<path d="${path(bollinger)}" fill="none" stroke="#5dd3e9" stroke-width="4"/>
+    return `<path id="route0" d="${path(bollinger)}" fill="none" stroke="#5dd3e9" stroke-width="4"/>
       ${signals.map(([x,y,name],i)=>`<g class="signal" transform="translate(${x} ${y})">
         <title>Bollinger Canyon at ${name}</title><path d="M0 0v${i%2?15:-15}" stroke="#fff"/>
         <g transform="translate(0 ${i%2?20:-20})"><rect x="-6" y="-12" width="12" height="24" rx="4" fill="#091527" stroke="#91b5ce"/>
         <circle cy="-6" r="3" fill="#e0736e"/><circle r="3" fill="#ffcc67"/><circle cy="6" r="3" fill="#50ffb1"/></g>
       </g>`).join('')}${label(366,145,'Bollinger Canyon Rd')}
-      ${label(195,307,'Camino Ramon')}${label(490,359,'Dougherty Rd')}`;
+      ${label(195,307,'Camino Ramon')}${label(490,359,'Dougherty Rd')}
+      <g id="fleet">${repeats(3, i => `<g class="vehicle" data-offset="${2*i/3}">${vehicle('car')}</g>`)}</g>`;
   }
   function site() {
     return `<circle cx="252" cy="248" r="23" fill="#ffc04744" stroke="#ffc047" stroke-width="2"/>
@@ -111,7 +121,8 @@
     a = first;
     b = second;
     const type = current.scene;
-    if (previous !== type) selected = -1;
+    const typeChanged = previous !== type;
+    if (typeChanged) selected = -1;
     previous = type;
     lines = [];
     const overlay = type === 'homes' ? site() : type === 'signals' ? streetSignals() :
@@ -119,26 +130,69 @@
     $('scene').innerHTML = frame(baseMap() + overlay);
     $('scene').setAttribute('aria-label', 'San Ramon · ' + titles[type]);
     $('mapTitle').textContent = titles[type];
-    $('mapKey').textContent = type === 'bus' ? 'Selected stops · Schematic lines' :
-      type === 'homes' ? 'Approximate site · 40 homes' : 'Scenario locations';
+    $('mapKey').textContent = type === 'bus' ? 'Selected stops · Illustrative routes' :
+      type === 'homes' ? 'Approximate site · 40 homes' : 'Illustrative map';
     $('routes').innerHTML = lines.map(({color,id,name},i) =>
       `<button data-line="${i}" style="--route:${color}"><i></i>${id?`<b>${id}</b>`:''}<span>${name}</span><strong></strong></button>`).join('');
     const fleet = $('fleet');
     movers = fleet ? Array.from(fleet.children, el => {
-      const index = +el.dataset.line;
+      const index = Number(el.dataset.line || 0);
       const trace = $('route'+index);
-      return {el, trace, length: trace.getTotalLength(), phase: +el.dataset.offset + [0.21,0.63,0.43,0.26,0.55,0.8][index]};
+      const length = trace.getTotalLength();
+      const phase = +el.dataset.offset + [0.21,0.63,0.43,0.26,0.55,0.8][index];
+      return {el, trace, length, phase, duration: Math.max(4, length / 72)};
     }) : [];
+    if (typeChanged) elapsed = 0;
+    move();
+    syncMotion();
     highlight();
   }
-  function move(t) {
-    for (const {el, trace, length, phase} of movers) {
-      const progress = 1 - Math.abs(((t/5 + phase + 1) % 2) - 1);
-      const {x,y} = trace.getPointAtLength(progress * length);
-      el.setAttribute('transform', `translate(${x} ${y})`);
+  // Route animation illustrates travel, independently of the quarterly estimates.
+  const motion = $('motion');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let enabled = true, visible = true, paused = false;
+  let elapsed = 0, last = 0, pending = 0;
+  function move() {
+    for (const {el, trace, length, phase, duration} of movers) {
+      const cycle = (elapsed / duration + phase) % 2;
+      const returning = cycle >= 1;
+      const fraction = returning ? 2 - cycle : cycle;
+      // Ease into each terminus and turn around over the last part of the approach.
+      const distance = length * (0.5 - 0.5 * Math.cos(Math.PI * fraction));
+      const point = trace.getPointAtLength(distance);
+      const before = trace.getPointAtLength(Math.max(0, distance - 7));
+      const after = trace.getPointAtLength(Math.min(length, distance + 7));
+      const turn = Math.max(0, 1 - (1 - cycle % 1) * duration / .45);
+      const angle = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI
+        + (returning ? 180 : 0) + 180 * turn;
+      el.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle})`);
     }
   }
+  function animate(ts) {
+    const speed = reduce.matches ? 0.5 : 1;
+    elapsed += Math.min(80, ts - (last || ts)) * speed / 1000;
+    last = ts;
+    move();
+    pending = requestAnimationFrame(animate);
+  }
+  function syncMotion() {
+    cancelAnimationFrame(pending);
+    last = 0;
+    motion.hidden = !movers.length;
+    motion.textContent = enabled && !paused ? 'Ⅱ Pause vehicles' : '▶ Move vehicles';
+    if (movers.length && visible && enabled && !paused) pending = requestAnimationFrame(animate);
+  }
+  motion.onclick = () => {
+    enabled = paused || !enabled;
+    paused = false;
+    syncMotion();
+  };
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncMotion();
+  }).observe($('scene'));
   function highlight() {
+    $('allRoutes').hidden = selected < 0;
     document.querySelectorAll('#scene [data-line], #routes button').forEach(el => {
       const hit = +el.dataset.line === selected;
       if (el.matches('button')) el.setAttribute('aria-pressed',hit);
@@ -192,8 +246,14 @@
     mapInfo(current.calculate(q,a,b));
   }
   $('scene').onclick = $('routes').onclick = choose;
+  $('allRoutes').onclick = () => {
+    selected = -1;
+    highlight();
+    mapInfo(current.calculate(q,a,b));
+  };
   window.programMap = {
-    drawScene, move,
+    drawScene,
+    pauseVehicles(value) { paused = value; syncMotion(); },
     clearSelection() { selected = -1; },
     update(quarter, values) {
       q = quarter;
