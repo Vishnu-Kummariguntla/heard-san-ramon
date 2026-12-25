@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en" data-theme="fog">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Heard San Ramon · Community dashboard</title>
+    <meta
+      name="description"
+      content="A civic listening dashboard for San Ramon: AI agents for each community, resident reports in any language, and a simulator for council decisions."
+    />
+    <link rel="stylesheet" href="assets/theme.css" />
+    <style>
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        box-shadow: var(--shadow);
+      }
+      .kpi .big {
+        font-family: var(--display);
+        font-size: 34px;
+        line-height: 1.05;
+        font-weight: 700;
+      }
+      .kpi .lab {
+        color: var(--mute);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .kpi .src {
+        font-size: 11px;
+        color: var(--faint);
+        margin-top: 8px;
+        font-family: var(--mono);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.05fr) minmax(0, 0.8fr);
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid var(--line-2);
+        background: transparent;
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .chip i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--c);
+      }
+      .chip[aria-pressed='true'] {
+        background: color-mix(in oklab, var(--c) 22%, var(--surface));
+        border-color: var(--c);
+      }
+      .mapbox svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .dist {
+        stroke: var(--page);
+        stroke-width: 1.6;
+        transition: fill 0.5s;
+        cursor: pointer;
+      }
+      .dist:hover {
+        stroke: var(--ink);
+        stroke-width: 2;
+      }
+      .dlab {
+        font: 500 11px var(--mono);
+        fill: var(--ink);
+        pointer-events: none;
+        paint-order: stroke;
+        stroke: var(--surface);
+        stroke-width: 3px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .ramp {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ramp b {
+        display: inline-block;
+        width: 120px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .agents {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .agent {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-2);
+      }
+      .agent summary {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 9px 10px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .agent summary::-webkit-details-marker {
+        display: none;
+      }
+      .av {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 600 11px var(--mono);
+        color: #fff;
+        background: var(--c);
+      }
+      .agent b {
+        display: block;
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .agent small {
+        display: block;
+        color: var(--mute);
+        font-size: 11.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .agent .n {
+        font: 500 12px var(--mono);
+        color: var(--mute);
+        text-align: right;
+      }
+      .agent .n strong {
+        display: block;
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .agent.busy small::after {
+        content: '…';
+        animation: blink 1.2s steps(2) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.2;
+        }
+      }
+      .agent .body {
+        padding: 0 12px 12px 50px;
+        font-size: 12.5px;
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .agent .body p {
+        margin: 0;
+      }
+      .agent .body ul {
+        margin: 0;
+        padding-left: 16px;
+        color: var(--mute);
+      }
+      .agent .body a {
+        color: var(--mute);
+      }
+      .note {
+        font-size: 12px;
+        color: var(--mute);
+        border-left: 2px solid var(--accent);
+        padding-left: 10px;
+        margin: 0;
+      }
+      .voices {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .voice {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: var(--surface-2);
+        animation: in 0.6s both;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+      }
+      .voice q {
+        display: block;
+        font-size: 13.5px;
+        line-height: 1.45;
+        quotes: none;
+      }
+      .voice .orig {
+        display: block;
+        color: var(--mute);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .voice .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 7px;
+        font-size: 11px;
+        color: var(--mute);
+        align-items: center;
+      }
+      .agenda {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .item {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: var(--surface-2);
+      }
+      .item b {
+        font-weight: 500;
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      .item p {
+        margin: 0;
+        color: var(--mute);
+        font-size: 12px;
+      }
+      .item .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--mute);
+      }
+      .sim {
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .sim:hover {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .intro,
+      .filter,
+      .headline,
+      .totals,
+      .scale,
+      .map-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .clear {
+        background: transparent;
+        border: none;
+        text-decoration: underline;
+        font-size: 12px;
+        color: var(--mute);
+        cursor: pointer;
+      }
+      .intro {
+        margin-bottom: 18px;
+      }
+      .intro h2 {
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 700;
+        letter-spacing: -0.045em;
+      }
+      .intro p {
+        color: var(--mute);
+        margin: 1px 0 0;
+        font-size: 13px;
+      }
+      #data button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--page);
+      }
+      .kpi {
+        box-shadow: none;
+        position: relative;
+      }
+      .kpi .big {
+        font-size: 30px;
+        letter-spacing: -0.04em;
+        margin: 8px 0 5px;
+      }
+      .kpi .lab {
+        color: var(--mute);
+        margin: 0;
+        font-weight: 500;
+      }
+      .kpi .src {
+        font: 12px var(--body);
+        margin: 0;
+      }
+      .kpi svg {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        width: 34px;
+        height: 34px;
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 12%, transparent);
+        padding: 7px;
+        border-radius: 10px;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      .filter {
+        margin: 22px 0 16px;
+      }
+      .chips {
+        gap: 7px;
+      }
+      .chip {
+        padding: 7px 12px;
+        background: var(--surface);
+        color: var(--mute);
+        font-weight: 500;
+      }
+      .chip:hover,
+      .chip[aria-pressed='true'] {
+        color: var(--ink);
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .main {
+        grid-template-columns: 1fr 1.12fr;
+      }
+      .mapbox {
+        position: relative;
+        background-color: color-mix(in srgb, var(--page) 62%, var(--surface));
+        background-image: radial-gradient(var(--line-2) 0.8px, transparent 1px);
+        background-size: 15px 15px;
+        border-radius: 10px;
+        overflow: hidden;
+        flex: 1;
+        display: grid;
+        place-items: center;
+        min-height: 310px;
+      }
+      .mapbox svg {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+        inset: 0;
+      }
+      .dist {
+        stroke: var(--surface);
+        stroke-width: 2.6;
+        stroke-linejoin: round;
+      }
+      .dist:hover,
+      .dist.active,
+      .dist:focus-visible {
+        stroke: var(--ink);
+        stroke-width: 3.6;
+        outline: none;
+      }
+      .dlab {
+        font: 700 19px var(--body);
+        stroke-width: 4px;
+        stroke-linejoin: round;
+        fill: white;
+        stroke: #102342;
+      }
+      .map-foot {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        right: 12px;
+        font-size: 11px;
+        color: var(--mute);
+        pointer-events: none;
+      }
+      .map-foot a {
+        pointer-events: auto;
+      }
+      .ramp b {
+        width: 78px;
+        height: 7px;
+      }
+      .compass {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        font: bold 12px var(--mono);
+        text-align: center;
+        color: var(--mute);
+      }
+      .totals {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .totals button {
+        color: var(--ink);
+        padding: 8px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        text-align: left;
+        background: var(--surface-2);
+        cursor: pointer;
+      }
+      .totals button:hover,
+      .totals button.active {
+        border-color: var(--accent);
+      }
+      .totals span {
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .totals strong {
+        float: right;
+        font: 600 16px var(--display);
+      }
+      .totals small {
+        font-size: 11px;
+        display: block;
+        color: var(--mute);
+        margin-top: 4px;
+      }
+      .mx {
+        display: grid;
+        grid-template-columns: 1.95fr repeat(4, 1fr);
+        gap: 5px;
+        font-size: 13px;
+        align-items: center;
+        flex: 1;
+      }
+      .ch {
+        font-size: 12px;
+        color: var(--mute);
+        text-align: center;
+        padding-bottom: 2px;
+        font-weight: 550;
+      }
+      .rh {
+        line-height: 1.25;
+        padding-right: 8px;
+      }
+      .cell {
+        min-height: 35px;
+        height: 100%;
+        border-radius: 5px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .cell:hover,
+      .cell.active {
+        outline: 1px solid var(--ink);
+      }
+      .cell.thin {
+        background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 6px) !important;
+        color: var(--mute) !important;
+      }
+      .legend {
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .badge {
+        font: 500 11px var(--body);
+      }
+      .agent .n {
+        font: 12px var(--body);
+      }
+      .agent .n strong {
+        font-size: 14px;
+      }
+      .agent summary {
+        padding: 11px;
+      }
+      .av {
+        color: #fff;
+        text-shadow: 0 1px 2px #0006;
+      }
+      .item .row {
+        flex-wrap: wrap;
+      }
+      .item b {
+        font-weight: 600;
+      }
+      .item a:hover,
+      footer a:hover {
+        color: var(--accent);
+      }
+      #agenda {
+        display: grid;
+        gap: 8px;
+      }
+      #agenda summary {
+        cursor: pointer;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      #agenda li {
+        margin-block: 8px;
+        font-size: 12px;
+      }
+      @media (max-width: 1050px) {
+        .grid:not(.main) {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid:not(.main) article:last-child {
+          grid-column: 1/-1;
+        }
+        .kpi svg {
+          width: 28px;
+          height: 28px;
+          right: 8px;
+          top: 10px;
+        }
+        .kpi .big {
+          font-size: 26px;
+        }
+        .kpi {
+          padding: 12px;
+        }
+        .totals small {
+          min-height: 32px;
+        }
+        .mx {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 820px) {
+        .grid,
+        .grid:not(.main) {
+          grid-template-columns: 1fr;
+        }
+        .kpis {
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        .mapbox {
+          height: 350px;
+          flex: auto;
+        }
+        .mx {
+          grid-template-columns: 2fr repeat(4, 1fr);
+        }
+        .totals small {
+          min-height: auto;
+        }
+      }
+      @media (max-width: 540px) {
+        .kpi svg {
+          display: none;
+        }
+        .kpi .src,
+        .totals small {
+          font-size: 10.5px;
+        }
+        #agLink {
+          font-size: 10px;
+        }
+        .kpi .lab {
+          font-size: 12px;
+        }
+        .kpi .big {
+          font-size: 22px;
+        }
+        #top {
+          font-size: 18px;
+          line-height: 23px;
+        }
+        .totals {
+          gap: 4px;
+        }
+        .totals button {
+          padding: 6px;
+        }
+        .totals small {
+          min-height: 32px;
+        }
+        .chips {
+          gap: 6px;
+        }
+        .chip {
+          padding: 6px 9px;
+          font-size: 12px;
+        }
+        .mapbox {
+          min-height: 260px;
+          height: 78vw;
+        }
+        .mx {
+          gap: 4px;
+        }
+        .map-foot {
+          bottom: 4px;
+        }
+        .ramp b {
+          width: 58px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <h1>
+            <a href="index.html"
+              ><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+                <rect width="34" height="34" rx="10" fill="var(--accent)" />
+                <path
+                  d="M7 15v4m5-9v14m5-18v22m5-16v10m5-8v6"
+                  stroke="var(--accent-ink)"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                /></svg
+              >Heard<span>.</span>San Ramon</a
+            >
+          </h1>
+          <nav class="sections" aria-label="Sections">
+            <a href="index.html" aria-current="page">Dashboard</a><a href="simulator.html">Simulator</a
+            ><a class="cta" href="share.html">Share your voice</a>
+          </nav>
+        </div>
+        <div class="right">
+          <div class="live"><span class="dot"></span><span id="clock">Local preview</span></div>
+          <div class="seg" role="group" aria-label="Display mode">
+            <button data-theme-btn="fog" aria-pressed="true">Night</button
+            ><button data-theme-btn="daylight" aria-pressed="false">Daylight</button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <div class="intro">
+          <div>
+            <h2>Community pulse</h2>
+            <p id="mode"></p>
+          </div>
+          <div class="right">
+            <button id="clear" class="clear" hidden>Clear my reports</button>
+            <div class="seg" id="data" role="group" aria-label="Report source">
+              <button data-source="sample">Sample data</button
+              ><button data-source="reports" id="real">My reports</button>
+            </div>
+          </div>
+        </div>
+        <section class="kpis" aria-label="Overview">
+          <div class="kpi" style="--c: var(--s1)">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6 4V4a1 1 0 0 1 1-1Z M7 8h10M7 12h6" />
+            </svg>
+            <div class="lab">Resident reports</div>
+            <div class="big" id="count"></div>
+            <div class="src" id="countSource"></div>
+          </div>
+          <div class="kpi" style="--c: var(--s6)">
+            <svg viewBox="0 0 24 24"><path d="M3 20V10l9-7 9 7v10H3ZM9 20v-7h6v7" /></svg>
+            <div class="lab">Top concern</div>
+            <div class="big" id="top"></div>
+            <div class="src" id="topSub"></div>
+          </div>
+          <div class="kpi" style="--c: var(--s7)">
+            <svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15M15 6v15" /></svg>
+            <div class="lab">Districts heard from</div>
+            <div class="big" id="coverage"></div>
+            <div class="src">San Ramon City Council</div>
+          </div>
+          <div class="kpi" style="--c: var(--accent)">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M3 10h18M8 3v4m8-4v4m-8 8h3m3 0h2" />
+            </svg>
+            <div class="lab">Agenda items</div>
+            <div class="big" id="agCount"></div>
+            <a class="src" id="agLink" target="_blank" rel="noopener"></a>
+          </div>
+        </section>
+        <div class="filter"><div class="chips" id="chips" role="group" aria-label="Concern"></div></div>
+        <section class="grid main">
+          <article class="card">
+            <div class="card-h">
+              <div>
+                <h2>Reports by district</h2>
+                <p id="mapSub"></p>
+              </div>
+              <span class="badge" id="mapBadge"></span>
+            </div>
+            <div class="mapbox">
+              <svg id="map" viewBox="0 0 600 560" aria-label="San Ramon council districts"></svg>
+              <div class="compass">N<br />↑</div>
+              <div class="map-foot">
+                <span class="ramp">Fewer <b id="rampSw"></b> More</span
+                ><a href="https://www.sanramon.ca.gov/findyourdistrict" target="_blank" rel="noopener"
+                  >Find your district ↗</a
+                >
+              </div>
+            </div>
+            <div class="totals" id="totals"></div>
+          </article>
+          <article class="card">
+            <div class="card-h">
+              <div>
+                <h2>Who’s speaking up</h2>
+                <p id="mxSub"></p>
+              </div>
+              <span class="badge" id="mxBadge"></span>
+            </div>
+            <div class="mx" id="mx" role="group" aria-label="Report counts by group and district"></div>
+            <div class="legend">
+              <span class="ramp">Fewer <b id="rampSw2"></b> More</span
+              ><span class="ramp"><span class="hsw"></span> Fewer than 4 reports</span>
+            </div>
+            <p class="note" id="gap"></p>
+          </article>
+        </section>
+        <section class="grid">
+          <article class="card">
+            <div class="card-h">
+              <div>
+                <h2>Group agents</h2>
+                <p>Open a group to read its brief.</p>
+              </div>
+              <span class="badge" id="agentsBadge"></span>
+            </div>
+            <div class="agents" id="agents"></div>
+          </article>
+          <article class="card">
+            <div class="card-h">
+              <div>
+                <h2>Resident voices</h2>
+                <p id="voicesSub"></p>
+              </div>
+              <a class="badge live" href="share.html">+ Add yours</a>
+            </div>
+            <div class="voices" id="voices" aria-live="polite"></div>
+          </article>
+          <article class="card">
+            <div class="card-h">
+              <div>
+                <h2>Council agenda</h2>
+                <p id="agSub"></p>
+              </div>
+              <a class="badge" href="https://sanramonca.portal.civicclerk.com/">CivicClerk ↗</a>
+            </div>
+            <div id="agenda"></div>
+          </article>
+        </section>
+      </main>
+      <footer>
+        Heard San Ramon is an independent prototype.
+        <a
+          href="https://gis.sanramon.ca.gov/server/rest/services/Infrastructure/City_Council_Districts/MapServer/0"
+          >City GIS</a
+        >
+        provides the boundaries. Park names are landmarks within each district.
+        <a href="https://www.sanramon.ca.gov/cms/one.aspx?pageId=11592808"
+          >Request city services through MySanRamon ↗</a
+        >
+      </footer>
+    </div>
+    <div class="tip" id="tip" role="tooltip"></div>
+    <script src="assets/geo.js"></script>
+    <script src="assets/city.js"></script>
+    <script src="assets/proposals.js"></script>
+    <script src="assets/common.js"></script>
+    <script src="assets/dashboard.js"></script>
+  </body>
+</html>

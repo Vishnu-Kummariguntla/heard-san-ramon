@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en" data-theme="fog">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Share your voice · Heard San Ramon</title>
+    <link rel="stylesheet" href="assets/theme.css" />
+    <style>
+      .form {
+        max-width: 760px;
+        margin: 10px auto 0;
+      }
+      .form h2 {
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .form .lead {
+        color: var(--mute);
+        margin: 8px 0 18px;
+        font-size: 15px;
+      }
+      .q {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .q > label,
+      .q > span.l {
+        font-weight: 500;
+      }
+      .q small {
+        color: var(--mute);
+      }
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line-2);
+        background: var(--surface-2);
+        color: var(--ink);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 16px;
+      }
+      textarea {
+        min-height: 150px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+      select {
+        height: 48px;
+        padding: 0 12px;
+      }
+      .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .opt {
+        border: 1px solid var(--line-2);
+        background: transparent;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .opt[aria-pressed='true'] {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+        font-weight: 500;
+      }
+      .check {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        color: var(--mute);
+        font-size: 13.5px;
+      }
+      .check input {
+        flex: none;
+        margin-top: 3px;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent);
+      }
+      .err {
+        color: var(--neg);
+        font-size: 13px;
+        min-height: 18px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .done {
+        display: none;
+      }
+      .done.on {
+        display: flex;
+      }
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .steps li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        color: var(--mute);
+      }
+      .steps li i {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--line-2);
+        margin-top: 1px;
+      }
+      .steps li.ok {
+        color: var(--ink);
+      }
+      .steps li.ok i {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .steps li.work i {
+        border-color: var(--accent);
+        border-top-color: transparent;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .heard {
+        border-left: 3px solid var(--accent);
+        padding: 10px 14px;
+        background: var(--surface-2);
+        border-radius: 0 10px 10px 0;
+      }
+      .heard q {
+        display: block;
+        font-size: 15px;
+        quotes: none;
+      }
+      .heard small {
+        color: var(--mute);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <h1>
+            <a href="index.html"
+              ><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+                <rect width="34" height="34" rx="10" fill="var(--accent)" />
+                <path
+                  d="M7 15v4m5-9v14m5-18v22m5-16v10m5-8v6"
+                  stroke="var(--accent-ink)"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                /></svg
+              >Heard<span>.</span>San Ramon</a
+            >
+          </h1>
+          <nav class="sections" aria-label="Sections">
+            <a href="index.html">Dashboard</a><a href="simulator.html">Simulator</a
+            ><a class="cta" href="share.html" aria-current="page">Share your voice</a>
+          </nav>
+        </div>
+        <div class="right">
+          <div class="live"><span class="dot"></span><span id="clock">Local preview</span></div>
+          <div class="seg" role="group" aria-label="Display mode">
+            <button data-theme-btn="fog" aria-pressed="true">Night</button
+            ><button data-theme-btn="daylight" aria-pressed="false">Daylight</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="form card" id="formCard">
+        <h2>What’s on your mind, San Ramon?</h2>
+        <p class="lead" id="lead">Share a concern or idea about life in San Ramon in any language.</p>
+        <form id="f" novalidate>
+          <div class="q">
+            <label for="text">In your own words</label>
+            <textarea
+              id="text"
+              maxlength="2000"
+              placeholder="e.g. My rent went up again and I'm not sure we can stay in the neighborhood…"
+              required
+            ></textarea>
+            <small>Please leave out names, addresses and phone numbers.</small>
+          </div>
+          <div class="q">
+            <span class="l" id="kindL">This is…</span>
+            <div class="opts" role="group" aria-labelledby="kindL" id="kind">
+              <button type="button" class="opt" data-v="concern" aria-pressed="true">A concern</button
+              ><button type="button" class="opt" data-v="idea" aria-pressed="false">An idea</button>
+            </div>
+          </div>
+          <div class="q">
+            <span class="l" id="grpL">Which describes you best?</span>
+            <div class="opts" role="group" aria-labelledby="grpL" id="grp"></div>
+          </div>
+          <div class="q">
+            <label for="dist">Which council district do you live in?</label>
+            <select id="dist">
+              <option value="0">I'm not sure / prefer not to say</option></select
+            ><small
+              >Park names are examples.
+              <a href="https://www.sanramon.ca.gov/findyourdistrict" target="_blank" rel="noopener"
+                >Look up your district ↗</a
+              ></small
+            >
+          </div>
+          <div class="q" id="preview">
+            <label for="topic">What topic fits best?</label
+            ><select id="topic"></select>
+          </div>
+          <label class="check"
+            ><input type="checkbox" id="consent" /><span id="permission"
+              >Allow an AI summary of my words on the public dashboard.</span
+            ></label
+          >
+          <p class="err" id="err" role="alert"></p>
+          <div class="row">
+            <button class="btn" id="send" type="submit">Submit report</button
+            ><span class="empty" id="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="form card done" id="doneCard" aria-live="polite">
+        <h2>You were heard.</h2>
+        <ul class="steps" id="steps">
+          <li class="ok" id="s1"><i></i><span>Received by Heard San Ramon</span></li>
+          <li class="work" id="s2">
+            <i></i><span>Your community's agent is reading it (Claude via Runware)</span>
+          </li>
+          <li id="s3"><i></i><span>Added to the dashboard</span></li>
+        </ul>
+        <div id="result"></div>
+        <div class="row">
+          <a class="btn" href="index.html?source=reports">See it on the dashboard</a
+          ><button class="btn ghost" id="again" type="button">Share something else</button>
+        </div>
+      </section>
+      <footer>
+        Heard San Ramon is an independent prototype. For city services, use
+        <a href="https://www.sanramon.ca.gov/cms/one.aspx?pageId=11592808">MySanRamon</a>.
+      </footer>
+    </div>
+
+    <script src="assets/common.js"></script>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id),
+          esc = HS.esc;
+        $('preview').hidden = HS.hosted;
+        if (HS.hosted) {
+          $('preview').style.display = 'none';
+          $('lead').textContent +=
+            ' AI processes your words through Runware. The topic, group and district are public even if you decline a quote.';
+        } else {
+          $('lead').textContent +=
+            ' This preview saves reports only in this browser. Nothing is sent to the city.';
+          $('send').textContent = 'Save preview report';
+          $('permission').textContent =
+            'Include my exact words in this browser’s preview. Otherwise, only the report details are saved.';
+          $('topic').innerHTML = HS.CONCERNS.map(
+            (c) => '<option value="' + c.k + '">' + esc(c.n) + '</option>',
+          ).join('');
+        }
+        let group = '',
+          kind = 'concern',
+          unsub = null;
+        $('grp').innerHTML = HS.GROUPS.map(
+          (g) => `<button type="button" class="opt" data-v="${g.k}" aria-pressed="false">${esc(g.n)}</button>`,
+        ).join('');
+        $('dist').innerHTML += Object.entries(HS.DIST)
+          .map(([d, n]) => `<option value="${d}">District ${d}: ${esc(n)}</option>`)
+          .join('');
+        const pick = (box, fn) =>
+          box.addEventListener('click', (e) => {
+            const b = e.target.closest('.opt');
+            if (!b) return;
+            box.querySelectorAll('.opt').forEach((x) => x.setAttribute('aria-pressed', x === b));
+            fn(b.dataset.v);
+            $('err').textContent = '';
+          });
+        pick($('grp'), (v) => (group = v));
+        pick($('kind'), (v) => (kind = v));
+        $('text').addEventListener('input', () => ($('err').textContent = ''));
+
+        $('f').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const text = $('text').value.trim();
+          if (text.length < 4) {
+            $('err').textContent = 'Write a few words first.';
+            $('text').focus();
+            return;
+          }
+          if (!group) {
+            $('err').textContent = 'Choose the group that describes you best.';
+            return;
+          }
+          $('send').disabled = true;
+          $('status').textContent = 'Sending…';
+          if (!HS.hosted) {
+            const district = +$('dist').value,
+              concern = $('topic').value,
+              quote = $('consent').checked ? text : null;
+            try {
+              localStorage.setItem(
+                HS.localKey,
+                JSON.stringify([{ group, kind, district, concern, quote, ts: Date.now() }, ...HS.localReports()]),
+              );
+              $('formCard').style.display = 'none';
+              $('doneCard').classList.add('on');
+              $('doneCard').querySelector('h2').textContent = 'Saved in this browser';
+              $('steps').style.display = 'none';
+              $('result').innerHTML =
+                '<div class="heard"><q dir="auto">' +
+                esc(quote || 'Your words were left out of the preview.') +
+                '</q><small>' +
+                esc(HS.concern(concern).n) +
+                ' · ' +
+                esc(HS.group(group).n) +
+                ' · ' +
+                (district ? 'District ' + district : 'Citywide') +
+                '</small></div>';
+              $('doneCard').querySelector('a').href = 'index.html?source=reports&topic=' + concern;
+            } catch {
+              $('err').textContent = 'Browser storage is unavailable. Your report was not saved.';
+            }
+            $('send').disabled = false;
+            $('status').textContent = '';
+            return;
+          }
+          const ok = await HS.ready;
+          if (!ok) {
+            $('err').textContent = "Can't reach the server right now. Please try again in a minute.";
+            $('send').disabled = false;
+            $('status').textContent = '';
+            return;
+          }
+          try {
+            const ref = await HS.db
+              .collection('submissions')
+              .add({
+                text,
+                group,
+                district: +$('dist').value,
+                kind,
+                consent: $('consent').checked,
+                ts: firebase.firestore.FieldValue.serverTimestamp(),
+              });
+            $('formCard').style.display = 'none';
+            $('doneCard').classList.add('on');
+            $('result').innerHTML = '';
+            ['s2', 's3'].forEach((id) => ($(id).className = id === 's2' ? 'work' : ''));
+            unsub = HS.db.doc('voices/' + ref.id).onSnapshot((s) => {
+              if (!s.exists) return;
+              const v = s.data();
+              if (v.failed) {
+                $('steps').style.display = 'none';
+                $('result').textContent =
+                  'Processing failed. This report was not counted. Please try again later.';
+                return;
+              }
+              $('doneCard').querySelector('a').href = 'index.html?source=reports&topic=' + v.concern;
+              const c = HS.concern(v.concern),
+                g = HS.group(v.group);
+              $('s2').className = 'ok';
+              $('s3').className = 'ok';
+              $('result').innerHTML =
+                `<div class="heard"><q>${esc(v.quote || 'Your report was counted without a quote.')}</q><small>Filed under <b>${esc(c.n)}</b> · picked up by the <b>${esc(g.n)}</b> agent${v.district ? ' · District ' + v.district + ' ' + esc(HS.short(v.district)) : ''}${v.lang && !/^english$/i.test(v.lang) ? ' · translated from ' + esc(v.lang) : ''}${v.public === false ? ' · no public quote' : ''}</small></div>`;
+            });
+          } catch (err) {
+            console.error(err);
+            $('err').textContent = "That didn't go through. Please try again.";
+          }
+          $('send').disabled = false;
+          $('status').textContent = '';
+        });
+        $('again').addEventListener('click', () => {
+          if (unsub) unsub();
+          if (HS.hosted) $('steps').style.display = '';
+          $('consent').checked = false;
+          $('text').value = '';
+          $('doneCard').classList.remove('on');
+          $('formCard').style.display = '';
+        });
+      })();
+    </script>
+  </body>
+</html>

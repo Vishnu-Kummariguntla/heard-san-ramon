@@ -1,0 +1,13 @@
+{
+  "name": "heard-san-ramon",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/preview.js",
+    "test": "node scripts/smoke.cjs",
+    "refresh:city": "node scripts/refresh-city.js",
+    "refresh:map": "node scripts/geo2svg.js --refresh"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
